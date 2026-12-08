@@ -757,7 +757,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v8 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v9 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -1389,6 +1389,31 @@
     /**
      * Tính các nước đối thủ bắt buộc phải đi nếu lượt trước vừa có thao tác bấm "Mở" mời ăn gánh
      */
+    function getFlankedPairsAtGap(board, byPlayer, gapR, gapC) {
+      const axisPairs = [
+        [[0, -1], [0, 1]],
+        [[-1, 0], [1, 0]]
+      ];
+      if (hasDiagonalAt(gapR, gapC)) {
+        axisPairs.push([[-1, -1], [1, 1]]);
+        axisPairs.push([[-1, 1], [1, -1]]);
+      }
+      const pairs = [];
+      for (const [[dr1, dc1], [dr2, dc2]] of axisPairs) {
+        const r1 = gapR + dr1, c1 = gapC + dc1;
+        const r2 = gapR + dr2, c2 = gapC + dc2;
+        if (
+          r1 >= 0 && r1 < 5 && c1 >= 0 && c1 < 5 &&
+          r2 >= 0 && r2 < 5 && c2 >= 0 && c2 < 5 &&
+          board[r1][c1] === byPlayer &&
+          board[r2][c2] === byPlayer
+        ) {
+          pairs.push([[r1, c1], [r2, c2]]);
+        }
+      }
+      return pairs;
+    }
+
     function computeForcedMovesFromActiveInvite(board, player, enforceMoRule, activeMoInvite) {
       if (!enforceMoRule || !activeMoInvite || activeMoInvite.byPlayer === player) return [];
       const { gapR, gapC } = activeMoInvite;
@@ -1412,9 +1437,66 @@
       if (moOverlayLayer) moOverlayLayer.innerHTML = '';
 
       const isUserPreparingMo = !state.gameOver && state.isMoSelecting && state.availableMoMoves.length > 0;
+      const hasActiveOpenedGanh = !state.gameOver && state.enforceMoRule && state.activeMoInvite && state.forcedGanhMoves.length > 0;
 
-      // Chỉ hiển thị gợi ý cho người chơi khi chính họ đang bật nút "Mở" để chọn quân mở gánh;
-      // Không nháy/làm nổi bật quân của đối thủ có khả năng ăn gánh vừa mở.
+      // 1) Đánh dấu trực quan khe "gánh mở" đang có hiệu lực để người chơi dễ nhìn thấy vị trí mở,
+      // tuyệt đối KHÔNG đánh dấu các quân cờ có thể nhảy vào ăn gánh đó.
+      if (hasActiveOpenedGanh && moOverlayLayer) {
+        const { gapR, gapC, byPlayer } = state.activeMoInvite;
+        const gapPos = coordToPos(gapR, gapC);
+        const flankedPairs = getFlankedPairsAtGap(state.board, byPlayer, gapR, gapC);
+
+        // Vẽ trục nối 2 quân đang mở gánh qua khe trống ở giữa
+        flankedPairs.forEach(([[r1, c1], [r2, c2]]) => {
+          const p1 = coordToPos(r1, c1);
+          const p2 = coordToPos(r2, c2);
+
+          const axisGlow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          axisGlow.setAttribute('x1', p1.x);
+          axisGlow.setAttribute('y1', p1.y);
+          axisGlow.setAttribute('x2', p2.x);
+          axisGlow.setAttribute('y2', p2.y);
+          axisGlow.setAttribute('stroke', '#facc15');
+          axisGlow.setAttribute('stroke-width', '7');
+          axisGlow.setAttribute('stroke-linecap', 'round');
+          axisGlow.setAttribute('opacity', '0.42');
+          moOverlayLayer.appendChild(axisGlow);
+
+          const axisDash = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          axisDash.setAttribute('x1', p1.x);
+          axisDash.setAttribute('y1', p1.y);
+          axisDash.setAttribute('x2', p2.x);
+          axisDash.setAttribute('y2', p2.y);
+          axisDash.setAttribute('stroke', '#fef08a');
+          axisDash.setAttribute('stroke-width', '2.5');
+          axisDash.setAttribute('stroke-dasharray', '6 5');
+          axisDash.setAttribute('stroke-linecap', 'round');
+          moOverlayLayer.appendChild(axisDash);
+        });
+
+        // Vẽ vòng sáng & tâm điểm ngay tại ô trống "khe mở"
+        const outerPulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        outerPulse.setAttribute('cx', gapPos.x);
+        outerPulse.setAttribute('cy', gapPos.y);
+        outerPulse.setAttribute('r', '21');
+        outerPulse.setAttribute('fill', 'rgba(250, 204, 21, 0.24)');
+        outerPulse.setAttribute('stroke', '#facc15');
+        outerPulse.setAttribute('stroke-width', '3');
+        outerPulse.setAttribute('stroke-dasharray', '6 4');
+        outerPulse.classList.add('mo-forced-ring');
+        moOverlayLayer.appendChild(outerPulse);
+
+        const innerHole = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        innerHole.setAttribute('cx', gapPos.x);
+        innerHole.setAttribute('cy', gapPos.y);
+        innerHole.setAttribute('r', '9');
+        innerHole.setAttribute('fill', '#facc15');
+        innerHole.setAttribute('stroke', '#451a03');
+        innerHole.setAttribute('stroke-width', '2');
+        moOverlayLayer.appendChild(innerHole);
+      }
+
+      // 2) Khi người chơi đang chủ động bật nút "Mở": hiển thị các quân & khe gánh có thể mở
       const activeList = isUserPreparingMo ? state.availableMoMoves : [];
 
       const highlightSourceSet = new Set(activeList.map(m => `${m.fr},${m.fc}`));
