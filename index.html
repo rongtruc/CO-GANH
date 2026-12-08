@@ -149,7 +149,7 @@
       animation: captureFlip 0.52s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-        /* Hiệu ứng báo hiệu Thế Mở bắt buộc */
+    /* Hiệu ứng báo hiệu Thế Mở */
     @keyframes moPulseRing {
       0%, 100% {
         opacity: 0.95;
@@ -1096,22 +1096,20 @@
       piecesLayer.innerHTML = '';
       if (moOverlayLayer) moOverlayLayer.innerHTML = '';
 
-      const isForcedMoResponse = !state.gameOver && state.forcedGanhMoves.length > 0;
       const isUserPreparingMo = !state.gameOver && state.isMoSelecting && state.availableMoMoves.length > 0;
 
-      const activeList = isForcedMoResponse
-        ? state.forcedGanhMoves
-        : (isUserPreparingMo ? state.availableMoMoves : []);
+      // Chỉ hiển thị gợi ý cho người chơi khi chính họ đang bật nút "Mở" để chọn quân mở gánh;
+      // Không nháy/làm nổi bật quân của đối thủ có khả năng ăn gánh vừa mở.
+      const activeList = isUserPreparingMo ? state.availableMoMoves : [];
 
       const highlightSourceSet = new Set(activeList.map(m => `${m.fr},${m.fc}`));
       const highlightTargetsForSelected = state.selected
         ? activeList.filter(m => m.fr === state.selected[0] && m.fc === state.selected[1])
         : [];
 
-      // Vẽ chỉ báo trực quan trên bàn cờ CHỈ KHI người chơi bấm nút "Mở" hoặc đang trả lời nước "Mở" của đối thủ
       if (activeList.length > 0 && moOverlayLayer) {
-        const ringColor = isForcedMoResponse ? '#facc15' : '#38bdf8';
-        const fillColor = isForcedMoResponse ? 'rgba(250, 204, 21, 0.28)' : 'rgba(56, 189, 248, 0.25)';
+        const ringColor = '#38bdf8';
+        const fillColor = 'rgba(56, 189, 248, 0.25)';
 
         highlightSourceSet.forEach((key) => {
           const [fr, fc] = key.split(',').map(Number);
@@ -1542,26 +1540,9 @@
         (state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') &&
         state.turn === RED;
 
-      const isMyOnlineTurn =
-        state.gameMode === 'online' &&
-        state.onlineRoomId &&
-        state.turn === state.onlinePlayerRole;
-
-      const isHumanTurn =
-        state.gameMode === 'pvp' ||
-        ((state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === BLUE) ||
-        isMyOnlineTurn;
-
       if (state.forcedGanhMoves.length > 0) {
         SoundFX.playMoAlert();
-        setStatusNotice(`Đối phương Mở! ${sideName} bắt buộc đi vào ô sáng vàng để gánh.`);
-        if (isHumanTurn) {
-          const uniqueSources = Array.from(new Set(state.forcedGanhMoves.map(m => `${m.fr},${m.fc}`)));
-          if (uniqueSources.length === 1) {
-            const [sr, sc] = uniqueSources[0].split(',').map(Number);
-            state.selected = [sr, sc];
-          }
-        }
+        setStatusNotice(`Đối phương Mở! ${sideName} bắt buộc ăn gánh vừa mở.`);
       } else if (state.activeMoInvite && state.activeMoInvite.byPlayer !== state.turn) {
         // Trường hợp đối phương vừa Mở nhưng khe gánh đã bị kẹt không thể vào
         state.activeMoInvite = null;
@@ -1621,11 +1602,13 @@
 
         if (clickedVal === state.turn) {
           if (!isAllowedPiece(r, c)) {
-            state.shakeCell = [r, c];
+            if (!isForcedResponse) {
+              state.shakeCell = [r, c];
+            }
             SoundFX.playInvalid();
             setStatusNotice(
               isForcedResponse
-                ? 'Đối phương đã Mở! Hãy chọn quân có vòng sáng vàng.'
+                ? 'Đối phương đã Mở! Hãy chọn quân có khả năng ăn gánh vừa mở.'
                 : 'Đang chế độ Mở! Hãy chọn quân có vòng sáng xanh.'
             );
             renderBoard();
@@ -1648,9 +1631,8 @@
               m => m.fr === sr && m.fc === sc && m.tr === r && m.tc === c
             );
             if (!isValidForcedTarget) {
-              state.shakeCell = [sr, sc];
               SoundFX.playInvalid();
-              setStatusNotice('Bắt buộc đi vào ô sáng vàng để ăn gánh đối phương vừa Mở.');
+              setStatusNotice('Bắt buộc đi nước ăn gánh đối phương vừa Mở.');
               renderBoard();
               return;
             }
@@ -1676,11 +1658,13 @@
 
       if (clickedVal === state.turn) {
         if (!isAllowedPiece(r, c)) {
-          state.shakeCell = [r, c];
+          if (!isForcedResponse) {
+            state.shakeCell = [r, c];
+          }
           SoundFX.playInvalid();
           setStatusNotice(
             isForcedResponse
-              ? 'Đối phương đã Mở! Chỉ được đi quân có vòng sáng vàng.'
+              ? 'Đối phương đã Mở! Chỉ được đi quân có thể ăn gánh vừa mở.'
               : 'Đang chế độ Mở! Hãy chọn quân có vòng sáng xanh.'
           );
           renderBoard();
