@@ -46,6 +46,10 @@
     .absolute { position: absolute; }
     .fixed { position: fixed; }
     .inset-0 { inset: 0px; }
+    .left-1\/2 { left: 50%; }
+    .top-1 { top: 0.25rem; }
+    .z-20 { z-index: 20; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
     .-top-1 { top: -0.25rem; }
     .-right-1 { right: -0.25rem; }
     .z-10 { z-index: 10; }
@@ -421,22 +425,22 @@
       animation: pieceGlideLift 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Hiệu ứng lật/chuyển hóa quân khi bị Gánh hoặc Chẹt */
+    /* Hiệu ứng chuyển hóa quân êm mượt khi bị Gánh hoặc Chẹt (không xoay 3D gây bóp méo trên SVG) */
     @keyframes captureFlip {
       0% {
-        transform: scale(1) rotateY(0deg);
+        transform: scale(1);
       }
       45% {
-        transform: scale(1.34) rotateY(90deg);
-        filter: brightness(1.45);
+        transform: scale(1.18);
+        filter: brightness(1.25);
       }
       100% {
-        transform: scale(1) rotateY(0deg);
+        transform: scale(1);
       }
     }
 
     .piece-captured-anim .piece-inner {
-      animation: captureFlip 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: captureFlip 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Hiệu ứng báo hiệu Thế Mở */
@@ -592,9 +596,9 @@
         Cập nhật ngay
       </button>
     </div>
-    <!-- Banner báo hiệu Thế Mở Bắt Buộc -->
-    <div id="moAlertBanner" class="hidden mo-banner-active mb-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/30 border border-amber-200 flex items-center gap-2 z-10">
-      <span class="inline-block w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+    <!-- Banner báo hiệu Thế Mở Bắt Buộc (neo nổi trên đỉnh khu vực bàn cờ, không làm giật khung bàn cờ) -->
+    <div id="moAlertBanner" class="hidden mo-banner-active absolute top-1 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/30 border border-amber-200 flex items-center gap-2 z-20 whitespace-nowrap">
+      <span class="inline-block w-2 h-2 rounded-full bg-red-600"></span>
       <span id="moAlertText">THẾ MỞ! Bắt buộc đi nước gánh</span>
     </div>
 
@@ -757,7 +761,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v9 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v10 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -1690,11 +1694,11 @@
           if (isForcedResponse) {
             const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
             moAlertText.textContent = `ĐỐI PHƯƠNG MỞ! ${sideName} bắt buộc ăn gánh`;
-            moBanner.className = 'mo-banner-active mb-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/30 border border-amber-200 flex items-center gap-2 z-10';
+            moBanner.className = 'mo-banner-active absolute top-1 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/30 border border-amber-200 flex items-center gap-2 z-20 whitespace-nowrap';
             if (footerBar) footerBar.classList.add('border-amber-400', 'ring-1', 'ring-amber-400/60');
           } else if (isSelectingMo) {
             moAlertText.textContent = 'CHẾ ĐỘ MỞ: Kéo quân mở khe gánh mời đối thủ ăn';
-            moBanner.className = 'mo-banner-active mb-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-400 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-sky-400/30 border border-sky-100 flex items-center gap-2 z-10';
+            moBanner.className = 'mo-banner-active absolute top-1 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-400 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-sky-400/30 border border-sky-100 flex items-center gap-2 z-20 whitespace-nowrap';
             if (footerBar) footerBar.classList.remove('border-amber-400', 'ring-1', 'ring-amber-400/60');
           } else {
             moBanner.classList.add('hidden');
@@ -1870,6 +1874,11 @@
       for (const [cr, cc] of captures) {
         state.board[cr][cc] = player;
         state.recentCaptures.add(`${cr},${cc}`);
+      }
+      if (captures.length > 0) {
+        setTimeout(() => {
+          state.recentCaptures.clear();
+        }, 480);
       }
 
       const wasForcedResponse = state.forcedGanhMoves.length > 0;
