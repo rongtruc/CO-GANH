@@ -7,7 +7,7 @@
 
   <!-- Cấu hình ứng dụng web độc lập (PWA) cho iOS / iPadOS -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Cờ Gánh" />
   <meta name="theme-color" content="#26170c" />
   <link id="appleTouchIcon" rel="apple-touch-icon" />
@@ -41,7 +41,7 @@
       color: #f6efe2;
       height: 100dvh;
       max-height: 100dvh;
-      padding-top: max(2.25rem, calc(env(safe-area-inset-top) + 1.4rem));
+      padding-top: max(3.25rem, calc(env(safe-area-inset-top) + 2.2rem));
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
       padding-left: max(0.65rem, env(safe-area-inset-left));
       padding-right: max(0.65rem, env(safe-area-inset-right));
@@ -207,7 +207,7 @@
         <h1 class="font-serif-vn text-base sm:text-xl font-extrabold tracking-wide text-amber-200 leading-none">
           Cờ Gánh
         </h1>
-        <p id="modeSubtitle" class="text-[10px] sm:text-xs text-amber-200/70 truncate mt-0.5">Đấu với Máy (Cao thủ)</p>
+        <p id="modeSubtitle" class="text-[11px] sm:text-xs text-amber-200/80 whitespace-nowrap mt-0.5">Đấu với Máy (Cao thủ)</p>
       </div>
     </div>
 
@@ -333,9 +333,9 @@
           <div>
             <label for="selectFormation" class="block text-xs font-semibold text-amber-200/80 mb-1">Thế xếp 8 quân đầu</label>
             <select id="selectFormation" class="w-full rounded-xl bg-stone-900/90 border border-amber-500/30 px-3 py-2 text-xs sm:text-sm text-amber-100 focus:outline-none focus:border-amber-400">
-              <option value="right-wing" selected>Cánh phải</option>
-              <option value="left-wing">Cánh trái</option>
-              <option value="symmetric">Đối xứng truyền thống</option>
+              <option value="symmetric" selected>Đối xứng truyền thống (Chuẩn)</option>
+              <option value="right-wing">Dồn cánh phải</option>
+              <option value="left-wing">Dồn cánh trái</option>
             </select>
           </div>
         </div>
@@ -660,7 +660,7 @@
       turn: BLUE,
       selected: null, // [r, c]
       gameMode: 'ai-hard', // 'ai-hard' | 'ai-easy' | 'pvp' | 'online'
-      formation: 'right-wing', // 'right-wing' | 'left-wing' | 'symmetric'
+      formation: 'symmetric', // 'symmetric' | 'right-wing' | 'left-wing'
       enforceMoRule: true,
       forcedGanhMoves: [],
       history: [],
@@ -768,18 +768,24 @@
     function createInitialBoard(formation) {
       const b = Array.from({ length: 5 }, () => Array(5).fill(EMPTY));
 
+      // Hàng đáy của mỗi bên luôn có đủ 5 quân
       for (let c = 0; c < 5; c++) b[4][c] = BLUE;
       for (let c = 0; c < 5; c++) b[0][c] = RED;
 
-      if (formation === 'right-wing') {
+      if (formation === 'symmetric') {
+        // Thế đối xứng chuẩn Cờ Gánh (8 quân mỗi bên):
+        // Xanh chiếm 2 góc hàng 3 (trái & phải) + 1 quân biên phải hàng 2
         b[3][0] = BLUE;
-        b[2][0] = BLUE;
-        b[1][0] = BLUE;
+        b[3][4] = BLUE;
+        b[2][4] = BLUE;
 
+        // Đỏ đối xứng qua tâm: 2 góc hàng 1 (trái & phải) + 1 quân biên trái hàng 2
+        b[1][0] = RED;
         b[1][4] = RED;
-        b[2][4] = RED;
-        b[3][4] = RED;
-      } else if (formation === 'left-wing') {
+        b[2][0] = RED;
+      } else if (formation === 'right-wing') {
+        // Thế dồn cánh phải (theo hướng nhìn của Xanh):
+        // Xanh dồn 3 quân dọc biên phải (cột 4), Đỏ đối xứng dọc biên trái (cột 0)
         b[3][4] = BLUE;
         b[2][4] = BLUE;
         b[1][4] = BLUE;
@@ -788,13 +794,15 @@
         b[2][0] = RED;
         b[3][0] = RED;
       } else {
+        // Thế dồn cánh trái (theo hướng nhìn của Xanh):
+        // Xanh dồn 3 quân dọc biên trái (cột 0), Đỏ đối xứng dọc biên phải (cột 4)
         b[3][0] = BLUE;
-        b[3][4] = BLUE;
         b[2][0] = BLUE;
+        b[1][0] = BLUE;
 
-        b[1][0] = RED;
         b[1][4] = RED;
         b[2][4] = RED;
+        b[3][4] = RED;
       }
 
       return b;
