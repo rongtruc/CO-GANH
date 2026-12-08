@@ -149,6 +149,46 @@
       animation: captureFlip 0.52s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+        /* Hiệu ứng báo hiệu Thế Mở bắt buộc */
+    @keyframes moPulseRing {
+      0%, 100% {
+        opacity: 0.95;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.4;
+        transform: scale(1.22);
+      }
+    }
+
+    .mo-forced-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: moPulseRing 1.15s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pieceShakeWarning {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .piece-shake-warning .piece-inner {
+      animation: pieceShakeWarning 0.32s ease-in-out;
+    }
+
+    @keyframes moBannerPop {
+      0% { transform: translateY(-8px) scale(0.95); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .mo-banner-active {
+      animation: moBannerPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* Thẻ bảng điều khiển giấy dó cổ điển */
     .parchment-panel {
       background: linear-gradient(180deg, rgba(64, 41, 22, 0.98) 0%, rgba(42, 25, 13, 0.99) 100%);
@@ -254,7 +294,13 @@
   </header>
 
   <!-- KHU VỰC TRUNG TÂM: CHIẾM PHẦN LỚN DIỆN TÍCH HIỂN THỊ BÀN CỜ -->
-  <main class="flex-1 w-full flex flex-col items-center justify-center min-h-0 my-1">
+  <main class="flex-1 w-full flex flex-col items-center justify-center min-h-0 my-1 relative">
+    <!-- Banner báo hiệu Thế Mở Bắt Buộc -->
+    <div id="moAlertBanner" class="hidden mo-banner-active mb-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/30 border border-amber-200 flex items-center gap-2 z-10">
+      <span class="inline-block w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+      <span id="moAlertText">THẾ MỞ! Bắt buộc đi nước gánh</span>
+    </div>
+
     <div class="board-stage wood-board-frame rounded-3xl p-2 sm:p-3.5 flex items-center justify-center">
       <div class="wood-board-surface w-full h-full rounded-2xl p-1 sm:p-2 flex items-center justify-center relative">
         <svg id="boardSvg" viewBox="0 0 500 500" class="w-full h-full touch-none overflow-visible" role="img" aria-label="Bàn cờ gánh 5x5">
@@ -274,23 +320,28 @@
             </filter>
           </defs>
 
-          <!-- Đường kẻ, giao điểm & quân cờ (không hiển thị đánh số hàng cột) -->
+          <!-- Đường kẻ, giao điểm, chỉ báo Thế Mở & quân cờ -->
           <g id="boardLinesLayer" stroke="#3b220d" stroke-linecap="round"></g>
           <g id="boardNodesLayer"></g>
+          <g id="boardMoOverlayLayer"></g>
           <g id="boardPiecesLayer"></g>
         </svg>
       </div>
     </div>
   </main>
 
-  <!-- THANH TRẠNG THÁI GỌN PHÍA DƯỚI BÀN CỜ -->
+  <!-- THANH TRẠNG THÁI & NÚT THAO TÁC "MỞ" PHÍA DƯỚI BÀN CỜ -->
   <footer class="w-full max-w-2xl shrink-0">
-    <div class="px-3.5 py-2 rounded-2xl parchment-panel flex items-center justify-between gap-2 text-xs sm:text-sm">
+    <div class="px-3 py-2 rounded-2xl parchment-panel flex items-center justify-between gap-2 text-xs sm:text-sm">
       <div class="flex items-center gap-2 shrink-0">
         <span id="turnDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
         <span id="turnText" class="font-bold text-amber-200">Lượt Xanh Chàm</span>
       </div>
-      <span id="statusNotice" class="text-amber-100/80 truncate text-right">Xanh Chàm đi trước.</span>
+      <span id="statusNotice" class="text-amber-100/80 truncate flex-1 text-center sm:text-right">Xanh Chàm đi trước.</span>
+      <button id="btnToggleMoAction" type="button" title="Mở gánh mời đối thủ ăn" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition">
+        <span>👐</span>
+        <span id="btnMoActionLabel">Mở</span>
+      </button>
     </div>
   </footer>
 
@@ -344,8 +395,8 @@
         <div class="space-y-2.5 pt-1 border-t border-amber-500/20">
           <label class="flex items-center justify-between gap-3 cursor-pointer py-1">
             <div>
-              <div class="font-medium text-amber-100">Luật "Mở" (Bắt buộc gánh)</div>
-              <div class="text-[11px] text-amber-200/65">Ép thực hiện nước gánh khi đối phương mở thế</div>
+              <div class="font-medium text-amber-100">Luật "Mở" (Mời ăn gánh)</div>
+              <div class="text-[11px] text-amber-200/65">Khi bấm nút "Mở", đối thủ bắt buộc ăn gánh vừa mở ra</div>
             </div>
             <input id="toggleMoRule" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
           </label>
@@ -476,8 +527,8 @@
           <p>Nếu một quân hoặc một nhóm quân đối phương bị bao vây kín tất cả các đường kẻ nối tới giao điểm trống (không còn nước đi hợp lệ), toàn bộ nhóm quân bị chẹt đó sẽ bị thu phục sang màu của bạn.</p>
         </div>
         <div>
-          <h3 class="font-bold text-amber-300 text-base mb-1">4. Luật "Mở" (Bắt buộc ăn quân)</h3>
-          <p>Khi đối phương cố tình tách đôi quân để "mở" thế gánh, bạn <strong>bắt buộc</strong> phải thực hiện nước đi gánh nếu có thể. Nếu có nhiều nước gánh cùng lúc, bạn được chọn một trong số đó.</p>
+          <h3 class="font-bold text-amber-300 text-base mb-1">4. Luật "Mở" (Tùy chọn mời đối thủ ăn gánh)</h3>
+          <p>Thế mở là quyền chủ động của người chơi. Nhấn nút <strong>"Mở"</strong> trước khi đi để thực hiện nước mở gánh (kéo quân ở giữa hai quân nhà ra, hoặc hai quân đứng cạnh nhau rồi kéo 1 quân tách ra tạo khe ở giữa — không áp dụng khi hai quân cách nhau 2 ô rồi đi lại gần). Khi bạn mở thế, đối thủ bắt buộc phải đi vào khe vừa mở để ăn gánh.</p>
         </div>
       </div>
       <div class="pt-4 mt-4 border-t border-amber-500/25 flex justify-end">
@@ -633,6 +684,23 @@
           osc.stop(now + idx * 0.045 + 0.17);
         });
       },
+      playMoAlert() {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.13, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.19);
+        });
+      },
       playWin() {
         const ctx = this.ensureCtx();
         if (!ctx) return;
@@ -662,10 +730,14 @@
       gameMode: 'ai-hard', // 'ai-hard' | 'ai-easy' | 'pvp' | 'online'
       formation: 'symmetric', // 'symmetric' | 'right-wing' | 'left-wing'
       enforceMoRule: true,
-      forcedGanhMoves: [],
+      isMoSelecting: false,      // Người chơi đang bật chế độ thao tác "Mở"
+      availableMoMoves: [],      // Danh sách nước có thể thực hiện "Mở" trong lượt hiện tại
+      activeMoInvite: null,      // { gapR, gapC, fromR, fromC, toR, toC, byPlayer } - Thế Mở vừa được tạo để mời đối thủ ăn
+      forcedGanhMoves: [],       // Danh sách nước đối thủ bắt buộc phải đi để ăn gánh vừa được Mở
       history: [],
       moveLogs: [],
       lastMoveAnim: null, // { fr, fc, tr, tc } để trượt mượt quân từ vị trí cũ -> mới
+      shakeCell: null,
       recentCaptures: new Set(),
       gameOver: false,
       winner: null,
@@ -903,10 +975,103 @@
       return moves;
     }
 
-    function computeForcedMoves(board, player, enforceMoRule) {
-      if (!enforceMoRule) return [];
+    /**
+     * Kiểm tra xem nước đi (fr, fc) -> (tr, tc) của `player` có phải là thao tác "Mở" hợp lệ hay không:
+     * - Trường hợp 1: Kéo quân cờ từ giữa gánh ra (2 quân `player` đối xứng qua (fr, fc) trên 1 trục đường kẻ, quân ở (fr, fc) đi sang ô trống kề bên).
+     * - Trường hợp 2: Hai con cạnh nhau và 1 con di chuyển ra (quân `player` ở (fr - dr, fc - dc) và (fr, fc) cạnh nhau trên 1 trục đường kẻ, quân ở (fr, fc) tiến thẳng ra (tr, tc) = (fr + dr, fc + dc)).
+     * -> Cả hai trường hợp đều tạo ra ô trống chính giữa 2 quân `player` ngay tại vị trí cũ (fr, fc) (loại trừ hoàn toàn trường hợp 2 con cách nhau 2 ô rồi 1 con đi lại gần).
+     * -> Đồng thời nước đi không tự ăn quân đối thủ, và đối thủ có ít nhất 1 quân nằm kề ô trống (fr, fc) để có thể đi vào gánh ở lượt kế tiếp.
+     */
+    function analyzeMoMove(board, player, fr, fc, tr, tc) {
+      if (board[fr][fc] !== player || board[tr][tc] !== EMPTY) return null;
+
+      // Không tính là nước "Mở" mời đối thủ ăn nếu chính nước đi này tự ăn quân đối thủ
+      const ownCaptures = computeCapturesForMove(board, player, fr, fc, tr, tc);
+      if (ownCaptures.length > 0) return null;
+
+      const next = board.map(row => [...row]);
+      next[tr][tc] = player;
+      next[fr][fc] = EMPTY;
+
+      const enemy = player === BLUE ? RED : BLUE;
+
+      // Kiểm tra xem tại ô trống (fr, fc) vừa rời đi có 2 quân của `player` nằm đối xứng trên cùng trục đường kẻ không
+      const axisPairs = [
+        [[0, -1], [0, 1]],
+        [[-1, 0], [1, 0]]
+      ];
+      if (hasDiagonalAt(fr, fc)) {
+        axisPairs.push([[-1, -1], [1, 1]]);
+        axisPairs.push([[-1, 1], [1, -1]]);
+      }
+
+      const flankedPairs = [];
+      for (const [[dr1, dc1], [dr2, dc2]] of axisPairs) {
+        const r1 = fr + dr1, c1 = fc + dc1;
+        const r2 = fr + dr2, c2 = fc + dc2;
+        if (
+          r1 >= 0 && r1 < 5 && c1 >= 0 && c1 < 5 &&
+          r2 >= 0 && r2 < 5 && c2 >= 0 && c2 < 5 &&
+          next[r1][c1] === player &&
+          next[r2][c2] === player
+        ) {
+          flankedPairs.push([[r1, c1], [r2, c2]]);
+        }
+      }
+
+      if (flankedPairs.length === 0) return null;
+
+      // Kiểm tra đối thủ có ít nhất 1 quân kề với ô trống (fr, fc) theo đường kẻ để có thể nhảy vào (fr, fc) ăn gánh
+      const enemyReceivers = [];
+      for (const [nr, nc] of getNeighbors(fr, fc)) {
+        if (next[nr][nc] === enemy) {
+          enemyReceivers.push([nr, nc]);
+        }
+      }
+
+      if (enemyReceivers.length === 0) return null;
+
+      return {
+        fr,
+        fc,
+        tr,
+        tc,
+        gapR: fr,
+        gapC: fc,
+        flankedPairs,
+        enemyReceivers
+      };
+    }
+
+    function getAllValidMoMoves(board, player) {
+      const moMoves = [];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (board[r][c] !== player) continue;
+          for (const [nr, nc] of getNeighbors(r, c)) {
+            if (board[nr][nc] === EMPTY) {
+              const info = analyzeMoMove(board, player, r, c, nr, nc);
+              if (info) moMoves.push(info);
+            }
+          }
+        }
+      }
+      return moMoves;
+    }
+
+    /**
+     * Tính các nước đối thủ bắt buộc phải đi nếu lượt trước vừa có thao tác bấm "Mở" mời ăn gánh
+     */
+    function computeForcedMovesFromActiveInvite(board, player, enforceMoRule, activeMoInvite) {
+      if (!enforceMoRule || !activeMoInvite || activeMoInvite.byPlayer === player) return [];
+      const { gapR, gapC } = activeMoInvite;
+      if (board[gapR][gapC] !== EMPTY) return [];
+
       const allMoves = getAllValidMoves(board, player);
-      return allMoves.filter(m => m.captures.length > 0);
+      // Bắt buộc đi một quân vào đúng khe trống (gapR, gapC) vừa được mở để ăn gánh
+      return allMoves.filter(
+        m => m.tr === gapR && m.tc === gapC && m.captures.length > 0
+      );
     }
 
     /**
@@ -914,11 +1079,73 @@
      */
     function renderBoard() {
       const piecesLayer = document.getElementById('boardPiecesLayer');
+      const moOverlayLayer = document.getElementById('boardMoOverlayLayer');
       if (!piecesLayer) return;
       piecesLayer.innerHTML = '';
+      if (moOverlayLayer) moOverlayLayer.innerHTML = '';
+
+      const isForcedMoResponse = !state.gameOver && state.forcedGanhMoves.length > 0;
+      const isUserPreparingMo = !state.gameOver && state.isMoSelecting && state.availableMoMoves.length > 0;
+
+      const activeList = isForcedMoResponse
+        ? state.forcedGanhMoves
+        : (isUserPreparingMo ? state.availableMoMoves : []);
+
+      const highlightSourceSet = new Set(activeList.map(m => `${m.fr},${m.fc}`));
+      const highlightTargetsForSelected = state.selected
+        ? activeList.filter(m => m.fr === state.selected[0] && m.fc === state.selected[1])
+        : [];
+
+      // Vẽ chỉ báo trực quan trên bàn cờ CHỈ KHI người chơi bấm nút "Mở" hoặc đang trả lời nước "Mở" của đối thủ
+      if (activeList.length > 0 && moOverlayLayer) {
+        const ringColor = isForcedMoResponse ? '#facc15' : '#38bdf8';
+        const fillColor = isForcedMoResponse ? 'rgba(250, 204, 21, 0.28)' : 'rgba(56, 189, 248, 0.25)';
+
+        highlightSourceSet.forEach((key) => {
+          const [fr, fc] = key.split(',').map(Number);
+          const pos = coordToPos(fr, fc);
+          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          ring.setAttribute('cx', pos.x);
+          ring.setAttribute('cy', pos.y);
+          ring.setAttribute('r', '30');
+          ring.setAttribute('fill', 'none');
+          ring.setAttribute('stroke', ringColor);
+          ring.setAttribute('stroke-width', '3.5');
+          ring.setAttribute('stroke-dasharray', '7 4');
+          ring.classList.add('mo-forced-ring');
+          moOverlayLayer.appendChild(ring);
+        });
+
+        highlightTargetsForSelected.forEach((m) => {
+          const fromPos = coordToPos(m.fr, m.fc);
+          const toPos = coordToPos(m.tr, m.tc);
+
+          const arrowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          arrowLine.setAttribute('x1', fromPos.x);
+          arrowLine.setAttribute('y1', fromPos.y);
+          arrowLine.setAttribute('x2', toPos.x);
+          arrowLine.setAttribute('y2', toPos.y);
+          arrowLine.setAttribute('stroke', ringColor);
+          arrowLine.setAttribute('stroke-width', '4');
+          arrowLine.setAttribute('stroke-dasharray', '6 5');
+          arrowLine.setAttribute('opacity', '0.92');
+          moOverlayLayer.appendChild(arrowLine);
+
+          const targetRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          targetRing.setAttribute('cx', toPos.x);
+          targetRing.setAttribute('cy', toPos.y);
+          targetRing.setAttribute('r', '17');
+          targetRing.setAttribute('fill', fillColor);
+          targetRing.setAttribute('stroke', '#ffffff');
+          targetRing.setAttribute('stroke-width', '2.5');
+          targetRing.classList.add('mo-forced-ring');
+          moOverlayLayer.appendChild(targetRing);
+        });
+      }
 
       const moveAnim = state.lastMoveAnim;
       state.lastMoveAnim = null;
+      state.shakeCell = null;
 
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
@@ -929,12 +1156,14 @@
           const isSelected = state.selected && state.selected[0] === r && state.selected[1] === c;
           const isCapturedAnim = state.recentCaptures.has(`${r},${c}`);
           const isJustMoved = moveAnim && moveAnim.tr === r && moveAnim.tc === c;
+          const isShakeWarn = state.shakeCell && state.shakeCell[0] === r && state.shakeCell[1] === c;
 
           const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           g.classList.add('piece-token');
           if (isSelected) g.classList.add('piece-selected');
           if (isJustMoved) g.classList.add('piece-moving-anim');
           if (isCapturedAnim) g.classList.add('piece-captured-anim');
+          if (isShakeWarn) g.classList.add('piece-shake-warning');
           g.setAttribute('filter', 'url(#pieceShadow)');
 
           // Nhóm con bên trong để thực hiện phóng to/lật độc lập với tọa độ trượt
@@ -1004,22 +1233,70 @@
       const turnDot = document.getElementById('turnDot');
       const turnText = document.getElementById('turnText');
 
+      const moBanner = document.getElementById('moAlertBanner');
+      const moAlertText = document.getElementById('moAlertText');
+      const footerBar = document.querySelector('footer > div');
+
+      const btnMoAction = document.getElementById('btnToggleMoAction');
+      const btnMoActionLabel = document.getElementById('btnMoActionLabel');
+
       if (!state.gameOver) {
+        const isForcedResponse = state.forcedGanhMoves.length > 0;
+        const isSelectingMo = state.isMoSelecting;
+
         if (state.turn === BLUE) {
           pillBlue.classList.add('border-2', 'border-sky-400/80');
           pillBlue.classList.remove('border', 'border-amber-500/25');
           pillRed.classList.remove('border-2', 'border-rose-400/80');
           pillRed.classList.add('border', 'border-amber-500/25');
-          turnDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
-          turnText.textContent = 'Lượt Xanh Chàm';
+          turnDot.className = isForcedResponse ? 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping' : 'w-2.5 h-2.5 rounded-full bg-sky-400';
+          turnText.textContent = isForcedResponse ? '⚡ Bị Mở: Xanh' : 'Lượt Xanh Chàm';
         } else {
           pillRed.classList.add('border-2', 'border-rose-400/80');
           pillRed.classList.remove('border', 'border-amber-500/25');
           pillBlue.classList.remove('border-2', 'border-sky-400/80');
           pillBlue.classList.add('border', 'border-amber-500/25');
-          turnDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
-          turnText.textContent = 'Lượt Đỏ Son';
+          turnDot.className = isForcedResponse ? 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping' : 'w-2.5 h-2.5 rounded-full bg-rose-400';
+          turnText.textContent = isForcedResponse ? '⚡ Bị Mở: Đỏ' : 'Lượt Đỏ Son';
         }
+
+        // Cập nhật trạng thái nút "Mở" (tùy chọn của người chơi trong lượt)
+        if (btnMoAction && btnMoActionLabel) {
+          const isAITurnNow = (state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED;
+          const isOtherOnlineNow = state.gameMode === 'online' && (!state.onlineRoomId || state.turn !== state.onlinePlayerRole);
+          const canUseMoBtn = state.enforceMoRule && !isForcedResponse && !isAITurnNow && !isOtherOnlineNow && state.availableMoMoves.length > 0;
+
+          btnMoAction.classList.toggle('hidden', !state.enforceMoRule);
+          btnMoAction.disabled = !canUseMoBtn && !isSelectingMo;
+          btnMoAction.classList.toggle('opacity-40', !canUseMoBtn && !isSelectingMo);
+
+          if (isSelectingMo) {
+            btnMoAction.className = 'shrink-0 px-3 py-1 rounded-xl bg-sky-400 text-stone-950 border border-sky-200 font-extrabold text-xs flex items-center gap-1.5 shadow-md shadow-sky-400/30 transition';
+            btnMoActionLabel.textContent = 'Hủy Mở';
+          } else {
+            btnMoAction.className = 'shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition' + ((!canUseMoBtn) ? ' opacity-40 pointer-events-none' : '');
+            btnMoActionLabel.textContent = 'Mở';
+          }
+        }
+
+        if (moBanner && moAlertText) {
+          if (isForcedResponse) {
+            const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
+            moAlertText.textContent = `ĐỐI PHƯƠNG MỞ! ${sideName} bắt buộc ăn gánh`;
+            moBanner.className = 'mo-banner-active mb-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/30 border border-amber-200 flex items-center gap-2 z-10';
+            if (footerBar) footerBar.classList.add('border-amber-400', 'ring-1', 'ring-amber-400/60');
+          } else if (isSelectingMo) {
+            moAlertText.textContent = 'CHẾ ĐỘ MỞ: Kéo quân mở khe gánh mời đối thủ ăn';
+            moBanner.className = 'mo-banner-active mb-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-400 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-sky-400/30 border border-sky-100 flex items-center gap-2 z-10';
+            if (footerBar) footerBar.classList.remove('border-amber-400', 'ring-1', 'ring-amber-400/60');
+          } else {
+            moBanner.classList.add('hidden');
+            if (footerBar) footerBar.classList.remove('border-amber-400', 'ring-1', 'ring-amber-400/60');
+          }
+        }
+      } else {
+        if (moBanner) moBanner.classList.add('hidden');
+        if (btnMoAction) btnMoAction.classList.add('hidden');
       }
 
       // Cập nhật dòng phụ đề chế độ chơi trên header
@@ -1070,7 +1347,10 @@
             const capText = item.capturedCount > 0
               ? ` <span class="text-amber-300 font-semibold">(+${item.capturedCount})</span>`
               : '';
-            return `<div class="flex items-center justify-between py-1 px-2 rounded-lg bg-stone-900/60"><span>#${moveNum} ${sideLabel}: <strong>${item.from} → ${item.to}</strong>${capText}</span></div>`;
+            const moTag = item.isMo
+              ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px] font-bold">Mở</span>`
+              : '';
+            return `<div class="flex items-center justify-between py-1 px-2 rounded-lg bg-stone-900/60"><span>#${moveNum} ${sideLabel}: <strong>${item.from} → ${item.to}</strong>${capText}${moTag}</span></div>`;
           })
           .join('');
       }
@@ -1130,11 +1410,12 @@
     /**
      * Áp dụng một nước đi hợp lệ lên bàn cờ hiện tại
      */
-    function applyMove(fr, fc, tr, tc, fromRemote = false) {
+    function applyMove(fr, fc, tr, tc, fromRemote = false, explicitMoInvite = null) {
       if (state.gameOver) return false;
       const player = state.turn;
       if (state.board[fr][fc] !== player || state.board[tr][tc] !== EMPTY) return false;
 
+      // Nếu đối phương vừa Mở mời ăn gánh ở lượt trước -> bắt buộc đi vào khe gánh đó
       if (state.forcedGanhMoves.length > 0) {
         const matchesForced = state.forcedGanhMoves.some(
           m => m.fr === fr && m.fc === fc && m.tr === tr && m.tc === tc
@@ -1145,18 +1426,37 @@
         }
       }
 
+      // Nếu người chơi đang ở chế độ thao tác bấm nút "Mở" -> kiểm tra nước đi có hợp lệ để Mở không
+      let createdMoInvite = explicitMoInvite;
+      if (!createdMoInvite && state.isMoSelecting) {
+        const moInfo = analyzeMoMove(state.board, player, fr, fc, tr, tc);
+        if (!moInfo) {
+          SoundFX.playInvalid();
+          return false;
+        }
+        createdMoInvite = {
+          gapR: moInfo.gapR,
+          gapC: moInfo.gapC,
+          fromR: fr,
+          fromC: fc,
+          toR: tr,
+          toC: tc,
+          byPlayer: player
+        };
+      }
+
       const captures = computeCapturesForMove(state.board, player, fr, fc, tr, tc);
 
       state.history.push({
         board: state.board.map(row => [...row]),
         turn: state.turn,
-        moveLogs: state.moveLogs.map(x => ({ ...x }))
+        moveLogs: state.moveLogs.map(x => ({ ...x })),
+        activeMoInvite: state.activeMoInvite ? { ...state.activeMoInvite } : null
       });
 
       state.board[tr][tc] = player;
       state.board[fr][fc] = EMPTY;
 
-      // Ghi nhận tọa độ trượt quân để chạy hoạt ảnh mượt mà
       state.lastMoveAnim = { fr, fc, tr, tc };
 
       state.recentCaptures.clear();
@@ -1165,17 +1465,26 @@
         state.recentCaptures.add(`${cr},${cc}`);
       }
 
+      const wasForcedResponse = state.forcedGanhMoves.length > 0;
+      const isMoDeclaration = Boolean(createdMoInvite);
+
       state.moveLogs.push({
         player,
         from: cellName(fr, fc),
         to: cellName(tr, tc),
-        capturedCount: captures.length
+        capturedCount: captures.length,
+        isMo: isMoDeclaration || wasForcedResponse
       });
 
+      // Cập nhật lời mời Mở cho lượt kế tiếp của đối thủ
+      state.activeMoInvite = createdMoInvite;
+      state.isMoSelecting = false;
       state.selected = null;
       state.turn = player === BLUE ? RED : BLUE;
 
-      if (captures.length > 0) {
+      if (isMoDeclaration) {
+        SoundFX.playMoAlert();
+      } else if (captures.length > 0) {
         SoundFX.playCapture();
       } else {
         SoundFX.playMove();
@@ -1204,24 +1513,60 @@
         return;
       }
 
-      state.forcedGanhMoves = computeForcedMoves(state.board, state.turn, state.enforceMoRule);
-      const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
+      state.isMoSelecting = false;
+      state.forcedGanhMoves = computeForcedMovesFromActiveInvite(
+        state.board,
+        state.turn,
+        state.enforceMoRule,
+        state.activeMoInvite
+      );
+      state.availableMoMoves = state.enforceMoRule
+        ? getAllValidMoMoves(state.board, state.turn)
+        : [];
 
-      if (state.forcedGanhMoves.length > 0) {
-        setStatusNotice(`Thế Mở: ${sideName} bắt buộc gánh!`);
-      } else {
-        setStatusNotice(`Chạm quân ${sideName.toLowerCase()} để đi.`);
-      }
+      const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
 
       const isAITurn =
         (state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') &&
         state.turn === RED;
 
+      const isMyOnlineTurn =
+        state.gameMode === 'online' &&
+        state.onlineRoomId &&
+        state.turn === state.onlinePlayerRole;
+
+      const isHumanTurn =
+        state.gameMode === 'pvp' ||
+        ((state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === BLUE) ||
+        isMyOnlineTurn;
+
+      if (state.forcedGanhMoves.length > 0) {
+        SoundFX.playMoAlert();
+        setStatusNotice(`Đối phương Mở! ${sideName} bắt buộc đi vào ô sáng vàng để gánh.`);
+        if (isHumanTurn) {
+          const uniqueSources = Array.from(new Set(state.forcedGanhMoves.map(m => `${m.fr},${m.fc}`)));
+          if (uniqueSources.length === 1) {
+            const [sr, sc] = uniqueSources[0].split(',').map(Number);
+            state.selected = [sr, sc];
+          }
+        }
+      } else if (state.activeMoInvite && state.activeMoInvite.byPlayer !== state.turn) {
+        // Trường hợp đối phương vừa Mở nhưng khe gánh đã bị kẹt không thể vào
+        state.activeMoInvite = null;
+        setStatusNotice(`Chạm quân ${sideName.toLowerCase()} để đi.`);
+      } else {
+        setStatusNotice(`Chạm quân ${sideName.toLowerCase()} để đi.`);
+      }
+
       if (isAITurn) {
-        setStatusNotice('Máy đang tính nước đi...');
+        setStatusNotice(
+          state.forcedGanhMoves.length > 0
+            ? 'Bạn đã Mở! Máy bắt buộc ăn gánh...'
+            : 'Máy đang tính nước đi...'
+        );
         state.aiTimer = setTimeout(() => {
           performAIMove();
-        }, 460);
+        }, 560);
       }
     }
 
@@ -1239,6 +1584,18 @@
       }
 
       const clickedVal = state.board[r][c];
+      const isForcedResponse = state.forcedGanhMoves.length > 0;
+      const isUserSelectingMo = state.isMoSelecting;
+
+      const isAllowedPiece = (pr, pc) => {
+        if (isForcedResponse) {
+          return state.forcedGanhMoves.some(m => m.fr === pr && m.fc === pc);
+        }
+        if (isUserSelectingMo) {
+          return state.availableMoMoves.some(m => m.fr === pr && m.fc === pc);
+        }
+        return true;
+      };
 
       if (state.selected) {
         const [sr, sc] = state.selected;
@@ -1251,6 +1608,17 @@
         }
 
         if (clickedVal === state.turn) {
+          if (!isAllowedPiece(r, c)) {
+            state.shakeCell = [r, c];
+            SoundFX.playInvalid();
+            setStatusNotice(
+              isForcedResponse
+                ? 'Đối phương đã Mở! Hãy chọn quân có vòng sáng vàng.'
+                : 'Đang chế độ Mở! Hãy chọn quân có vòng sáng xanh.'
+            );
+            renderBoard();
+            return;
+          }
           state.selected = [r, c];
           SoundFX.playSelect();
           renderBoard();
@@ -1263,6 +1631,29 @@
             SoundFX.playInvalid();
             return;
           }
+          if (isForcedResponse) {
+            const isValidForcedTarget = state.forcedGanhMoves.some(
+              m => m.fr === sr && m.fc === sc && m.tr === r && m.tc === c
+            );
+            if (!isValidForcedTarget) {
+              state.shakeCell = [sr, sc];
+              SoundFX.playInvalid();
+              setStatusNotice('Bắt buộc đi vào ô sáng vàng để ăn gánh đối phương vừa Mở.');
+              renderBoard();
+              return;
+            }
+          } else if (isUserSelectingMo) {
+            const isValidMoMove = state.availableMoMoves.some(
+              m => m.fr === sr && m.fc === sc && m.tr === r && m.tc === c
+            );
+            if (!isValidMoMove) {
+              state.shakeCell = [sr, sc];
+              SoundFX.playInvalid();
+              setStatusNotice('Nước này không tạo khe Mở hợp lệ. Hãy đi vào ô sáng xanh hoặc bấm Hủy Mở.');
+              renderBoard();
+              return;
+            }
+          }
           applyMove(sr, sc, r, c);
           return;
         }
@@ -1272,6 +1663,17 @@
       }
 
       if (clickedVal === state.turn) {
+        if (!isAllowedPiece(r, c)) {
+          state.shakeCell = [r, c];
+          SoundFX.playInvalid();
+          setStatusNotice(
+            isForcedResponse
+              ? 'Đối phương đã Mở! Chỉ được đi quân có vòng sáng vàng.'
+              : 'Đang chế độ Mở! Hãy chọn quân có vòng sáng xanh.'
+          );
+          renderBoard();
+          return;
+        }
         state.selected = [r, c];
         SoundFX.playSelect();
         renderBoard();
@@ -1365,6 +1767,8 @@
       state.board = createInitialBoard(state.formation);
       state.turn = BLUE;
       state.selected = null;
+      state.isMoSelecting = false;
+      state.activeMoInvite = null;
       state.history = [];
       state.moveLogs = [];
       state.lastMoveAnim = null;
@@ -1401,6 +1805,8 @@
         state.board = targetSnapshot.board.map(row => [...row]);
         state.turn = targetSnapshot.turn;
         state.moveLogs = targetSnapshot.moveLogs.map(x => ({ ...x }));
+        state.activeMoInvite = targetSnapshot.activeMoInvite ? { ...targetSnapshot.activeMoInvite } : null;
+        state.isMoSelecting = false;
         state.selected = null;
         state.lastMoveAnim = null;
         state.recentCaptures.clear();
@@ -1506,6 +1912,7 @@
           turn: state.turn,
           formation: state.formation,
           enforceMoRule: state.enforceMoRule,
+          activeMoInvite: state.activeMoInvite,
           moveLogs: state.moveLogs,
           gameOver: state.gameOver,
           winner: state.winner,
@@ -1563,7 +1970,10 @@
         state.winner = data.winner || null;
         state.selected = null;
 
-        state.forcedGanhMoves = computeForcedMoves(state.board, state.turn, state.enforceMoRule);
+        state.activeMoInvite = data.activeMoInvite || null;
+        state.isMoSelecting = false;
+        state.forcedGanhMoves = computeForcedMovesFromActiveInvite(state.board, state.turn, state.enforceMoRule, state.activeMoInvite);
+        state.availableMoMoves = state.enforceMoRule ? getAllValidMoMoves(state.board, state.turn) : [];
         if (!state.gameOver) {
           const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
           setStatusNotice(
@@ -1835,6 +2245,44 @@
       });
 
       document.getElementById('btnUndo').addEventListener('click', handleUndo);
+
+      // Nút thao tác "Mở" (tùy chọn của người chơi để mở gánh mời đối thủ ăn)
+      document.getElementById('btnToggleMoAction').addEventListener('click', () => {
+        if (state.gameOver || !state.enforceMoRule) return;
+        if (state.forcedGanhMoves.length > 0) return;
+
+        const isAITurn = (state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED;
+        const isOtherOnline = state.gameMode === 'online' && (!state.onlineRoomId || state.turn !== state.onlinePlayerRole);
+        if (isAITurn || isOtherOnline) return;
+
+        state.availableMoMoves = getAllValidMoMoves(state.board, state.turn);
+        if (state.availableMoMoves.length === 0) {
+          SoundFX.playInvalid();
+          setStatusNotice('Hiện không có quân nào đủ điều kiện mở khe gánh.');
+          return;
+        }
+
+        state.isMoSelecting = !state.isMoSelecting;
+        SoundFX.playSelect();
+
+        if (state.isMoSelecting) {
+          // Tự động chọn sẵn quân nếu chỉ có 1 quân có thể Mở
+          const uniqueSources = Array.from(new Set(state.availableMoMoves.map(m => `${m.fr},${m.fc}`)));
+          if (uniqueSources.length === 1) {
+            const [sr, sc] = uniqueSources[0].split(',').map(Number);
+            state.selected = [sr, sc];
+          } else if (state.selected) {
+            const stillValid = uniqueSources.includes(`${state.selected[0]},${state.selected[1]}`);
+            if (!stillValid) state.selected = null;
+          }
+          setStatusNotice('Chạm quân sáng xanh và kéo ra để mở khe gánh mời đối thủ.');
+        } else {
+          const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
+          setStatusNotice(`Đã hủy chế độ Mở. Chạm quân ${sideName.toLowerCase()} để đi.`);
+        }
+
+        renderBoard();
+      });
 
       document.getElementById('selectGameMode').addEventListener('change', (e) => {
         const nextMode = e.target.value;
