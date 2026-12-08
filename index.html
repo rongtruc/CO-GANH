@@ -1702,13 +1702,30 @@
 
     function performAIMove() {
       if (state.gameOver || state.turn !== RED) return;
-      let candidateMoves = state.forcedGanhMoves.length > 0
+      const isForcedResponse = state.forcedGanhMoves.length > 0;
+      let candidateMoves = isForcedResponse
         ? state.forcedGanhMoves
         : getAllValidMoves(state.board, RED);
 
       if (candidateMoves.length === 0) return;
 
+      // Chế độ Tập sự: thỉnh thoảng tự nhiên mở thế nếu có nước Mở hợp lệ
       if (state.gameMode === 'ai-easy') {
+        if (!isForcedResponse && state.enforceMoRule && state.availableMoMoves.length > 0 && Math.random() < 0.35) {
+          const moPick = state.availableMoMoves[Math.floor(Math.random() * state.availableMoMoves.length)];
+          const moInvite = {
+            gapR: moPick.gapR,
+            gapC: moPick.gapC,
+            fromR: moPick.fr,
+            fromC: moPick.fc,
+            toR: moPick.tr,
+            toC: moPick.tc,
+            byPlayer: RED
+          };
+          applyMove(moPick.fr, moPick.fc, moPick.tr, moPick.tc, false, moInvite);
+          return;
+        }
+
         const capturing = candidateMoves.filter(m => m.captures.length > 0);
         if (capturing.length > 0 && Math.random() < 0.75) {
           candidateMoves = capturing;
@@ -1718,8 +1735,8 @@
         return;
       }
 
-      let bestMove = candidateMoves[0];
-      let bestScore = -Infinity;
+      // Chế độ Cao thủ: đánh giá cả nước đi thường lẫn nước đi kết hợp bấm nút "Mở" (bẫy gánh phản công / ép thế)
+      const evaluatedOptions = [];
 
       for (const m of candidateMoves) {
         const nextBoard = state.board.map(row => [...row]);
@@ -1739,13 +1756,85 @@
         moveScore -= maxOppCap * 135;
         moveScore += (Math.random() - 0.5) * 8;
 
-        if (moveScore > bestScore) {
-          bestScore = moveScore;
-          bestMove = m;
+        evaluatedOptions.push({
+          fr: m.fr,
+          fc: m.fc,
+          tr: m.tr,
+          tc: m.tc,
+          moInvite: null,
+          score: moveScore
+        });
+
+        // Nếu nước đi này đủ điều kiện "Mở" và luật Mở đang bật -> tính thêm phương án AI chủ động bấm nút "Mở"
+        if (!isForcedResponse && state.enforceMoRule) {
+          const moInfo = analyzeMoMove(state.board, RED, m.fr, m.fc, m.tr, m.tc);
+          if (moInfo) {
+            const moInvite = {
+              gapR: moInfo.gapR,
+              gapC: moInfo.gapC,
+              fromR: m.fr,
+              fromC: m.fc,
+              toR: m.tr,
+              toC: m.tc,
+              byPlayer: RED
+            };
+            // Mô phỏng phản ứng bắt buộc của người chơi (Xanh) khi bị Máy Mở
+            const forcedBlueMoves = computeForcedMovesFromActiveInvite(nextBoard, BLUE, true, moInvite);
+            if (forcedBlueMoves.length > 0) {
+              let worstBlueReplyScore = Infinity;
+
+              for (const bm of forcedBlueMoves) {
+                const boardAfterBlue = nextBoard.map(row => [...row]);
+                boardAfterBlue[bm.tr][bm.tc] = BLUE;
+                boardAfterBlue[bm.fr][bm.fc] = EMPTY;
+                for (const [bcr, bcc] of bm.captures) {
+                  boardAfterBlue[bcr][bcc] = BLUE;
+                }
+
+                // Tìm nước phản công tốt nhất của Máy (Đỏ) ngay sau khi Xanh buộc phải ăn gánh
+                const redFollowUps = getAllValidMoves(boardAfterBlue, RED);
+                let bestRedCounter = evaluateBoard(boardAfterBlue, RED) - bm.captures.length * 140;
+                for (const rm of redFollowUps) {
+                  const boardAfterRed = boardAfterBlue.map(row => [...row]);
+                  boardAfterRed[rm.tr][rm.tc] = RED;
+                  boardAfterRed[rm.fr][rm.fc] = EMPTY;
+                  for (const [rcr, rcc] of rm.captures) {
+                    boardAfterRed[rcr][rcc] = RED;
+                  }
+                  const counterVal = evaluateBoard(boardAfterRed, RED) + rm.captures.length * 145;
+                  if (counterVal > bestRedCounter) {
+                    bestRedCounter = counterVal;
+                  }
+                }
+
+                if (bestRedCounter < worstBlueReplyScore) {
+                  worstBlueReplyScore = bestRedCounter;
+                }
+              }
+
+              // Thưởng điểm chiến thuật nếu bẫy Mở mang lại lợi thế hoặc tạo thế gài gánh hấp dẫn
+              const trapBonus = worstBlueReplyScore >= evaluateBoard(state.board, RED) - 30 ? 45 : -20;
+              evaluatedOptions.push({
+                fr: m.fr,
+                fc: m.fc,
+                tr: m.tr,
+                tc: m.tc,
+                moInvite,
+                score: worstBlueReplyScore + trapBonus + (Math.random() - 0.5) * 10
+              });
+            }
+          }
         }
       }
 
-      applyMove(bestMove.fr, bestMove.fc, bestMove.tr, bestMove.tc);
+      let bestOption = evaluatedOptions[0];
+      for (const opt of evaluatedOptions) {
+        if (opt.score > bestOption.score) {
+          bestOption = opt;
+        }
+      }
+
+      applyMove(bestOption.fr, bestOption.fc, bestOption.tr, bestOption.tc, false, bestOption.moInvite);
     }
 
     function startNewGame(silent = false) {
