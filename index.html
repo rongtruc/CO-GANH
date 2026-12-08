@@ -41,7 +41,7 @@
       color: #f6efe2;
       height: 100dvh;
       max-height: 100dvh;
-      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-top: max(2.25rem, calc(env(safe-area-inset-top) + 1.4rem));
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
       padding-left: max(0.65rem, env(safe-area-inset-left));
       padding-right: max(0.65rem, env(safe-area-inset-right));
@@ -151,22 +151,21 @@
 
     /* Thẻ bảng điều khiển giấy dó cổ điển */
     .parchment-panel {
-      background: linear-gradient(180deg, rgba(52, 33, 18, 0.94) 0%, rgba(38, 23, 12, 0.98) 100%);
-      border: 1px solid rgba(217, 173, 112, 0.28);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(64, 41, 22, 0.98) 0%, rgba(42, 25, 13, 0.99) 100%);
+      border: 1px solid rgba(217, 173, 112, 0.38);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     }
 
     /* Khung bàn cờ tự co giãn tối đa theo không gian màn hình */
     .board-stage {
-      width: min(94vw, calc(100dvh - 158px), 660px);
-      height: min(94vw, calc(100dvh - 158px), 660px);
+      width: min(93vw, calc(100dvh - 190px), 640px);
+      height: min(93vw, calc(100dvh - 190px), 640px);
     }
 
     @media (min-width: 640px) {
       .board-stage {
-        width: min(90vw, calc(100dvh - 172px), 700px);
-        height: min(90vw, calc(100dvh - 172px), 700px);
+        width: min(90vw, calc(100dvh - 196px), 680px);
+        height: min(90vw, calc(100dvh - 196px), 680px);
       }
     }
 
@@ -275,7 +274,7 @@
             </filter>
           </defs>
 
-          <!-- Đường kẻ, giao điểm & quân cờ -->
+          <!-- Đường kẻ, giao điểm & quân cờ (không hiển thị đánh số hàng cột) -->
           <g id="boardLinesLayer" stroke="#3b220d" stroke-linecap="round"></g>
           <g id="boardNodesLayer"></g>
           <g id="boardPiecesLayer"></g>
@@ -515,9 +514,9 @@
     const RED = 2;
     const EMPTY = 0;
 
-    // Tọa độ 25 giao điểm trên viewBox 500x500 (căn lề cân đối khi bỏ nhãn hàng cột)
-    const BOARD_MIN = 44;
-    const BOARD_STEP = 103;
+    // Tọa độ 25 giao điểm trên viewBox 500x500 (căn cân đối toàn bàn cờ khi không có nhãn viền)
+    const BOARD_MIN = 46;
+    const BOARD_STEP = 102;
     const COLS = ['A', 'B', 'C', 'D', 'E'];
 
     function coordToPos(r, c) {
@@ -682,7 +681,7 @@
     };
 
     /**
-     * Vẽ lưới bàn cờ 5x5 và đường chéo
+     * Vẽ lưới bàn cờ 5x5 và đường chéo (không hiển thị nhãn số hàng cột)
      */
     function drawBoardGrid() {
       const linesLayer = document.getElementById('boardLinesLayer');
@@ -701,7 +700,7 @@
         hLine.setAttribute('y1', pStartH.y);
         hLine.setAttribute('x2', pEndH.x);
         hLine.setAttribute('y2', pEndH.y);
-        hLine.setAttribute('stroke-width', i === 0 || i === 4 ? '3.4' : '2.4');
+        hLine.setAttribute('stroke-width', i === 0 || i === 4 ? '3.5' : '2.5');
         linesLayer.appendChild(hLine);
 
         const pStartV = coordToPos(0, i);
@@ -711,7 +710,7 @@
         vLine.setAttribute('y1', pStartV.y);
         vLine.setAttribute('x2', pEndV.x);
         vLine.setAttribute('y2', pEndV.y);
-        vLine.setAttribute('stroke-width', i === 0 || i === 4 ? '3.4' : '2.4');
+        vLine.setAttribute('stroke-width', i === 0 || i === 4 ? '3.5' : '2.5');
         linesLayer.appendChild(vLine);
       }
 
@@ -730,7 +729,7 @@
               dLine.setAttribute('y1', p1.y);
               dLine.setAttribute('x2', p2.x);
               dLine.setAttribute('y2', p2.y);
-              dLine.setAttribute('stroke-width', '2.2');
+              dLine.setAttribute('stroke-width', '2.3');
               linesLayer.appendChild(dLine);
             }
           }
@@ -745,7 +744,7 @@
           const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           dot.setAttribute('cx', pos.x);
           dot.setAttribute('cy', pos.y);
-          dot.setAttribute('r', (r === 2 && c === 2) ? '5.5' : '3.6');
+          dot.setAttribute('r', (r === 2 && c === 2) ? '5.8' : '3.8');
           dot.setAttribute('fill', '#3b220d');
           dot.setAttribute('opacity', (r === 2 && c === 2) ? '0.85' : '0.55');
           nodesLayer.appendChild(dot);
@@ -935,7 +934,7 @@
           inner.classList.add('piece-inner');
 
           const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          circle.setAttribute('r', '22.5');
+          circle.setAttribute('r', '23.5');
           circle.setAttribute('fill', val === BLUE ? 'url(#gradBluePiece)' : 'url(#gradRedPiece)');
           circle.setAttribute('stroke', isSelected ? '#fde68a' : (val === BLUE ? '#93c5fd' : '#fca5a5'));
           circle.setAttribute('stroke-width', isSelected ? '3.5' : '2');
@@ -943,7 +942,7 @@
 
           // Vòng trang trí gốm nhỏ bên trong
           const innerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          innerRing.setAttribute('r', '14.5');
+          innerRing.setAttribute('r', '15');
           innerRing.setAttribute('fill', 'none');
           innerRing.setAttribute('stroke', val === BLUE ? 'rgba(219,234,254,0.35)' : 'rgba(254,226,226,0.35)');
           innerRing.setAttribute('stroke-width', '1.25');
@@ -1566,8 +1565,6 @@
           );
         }
         renderBoard();
-      }, (error) => {
-        console.warn('Lỗi lắng nghe phòng chơi:', error);
       });
     }
 
