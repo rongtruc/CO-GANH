@@ -761,7 +761,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v10 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v12 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -839,7 +839,7 @@
         </div>
         <div>
           <h3 class="font-bold text-amber-300 text-base mb-1">4. Luật "Mở" (Tùy chọn mời đối thủ ăn gánh)</h3>
-          <p>Thế mở là quyền chủ động của người chơi. Nhấn nút <strong>"Mở"</strong> trước khi đi để thực hiện nước mở gánh (kéo quân ở giữa hai quân nhà ra, hoặc hai quân đứng cạnh nhau rồi kéo 1 quân tách ra tạo khe ở giữa — không áp dụng khi hai quân cách nhau 2 ô rồi đi lại gần). Khi bạn mở thế, đối thủ bắt buộc phải đi vào khe vừa mở để ăn gánh.</p>
+          <p>Thế mở là quyền chủ động của người chơi. Nhấn nút <strong>"Mở"</strong> trước khi đi để thực hiện nước mở gánh (kéo quân ở giữa hai quân nhà ra, hoặc hai quân đứng cạnh nhau rồi kéo 1 quân tách ra tạo khe ở giữa — không áp dụng khi hai quân cách nhau 2 ô rồi đi lại gần, và không áp dụng nếu đích đến là thế gánh ăn quân đối thủ). Khi bạn mở thế, đối thủ bắt buộc phải đi vào khe vừa mở để ăn gánh.</p>
         </div>
       </div>
       <div class="pt-4 mt-4 border-t border-amber-500/25 flex justify-end">
@@ -1316,7 +1316,8 @@
     function analyzeMoMove(board, player, fr, fc, tr, tc) {
       if (board[fr][fc] !== player || board[tr][tc] !== EMPTY) return null;
 
-      // Không tính là nước "Mở" mời đối thủ ăn nếu chính nước đi này tự ăn quân đối thủ
+      // Đích đến (tr, tc) là ô gánh của đối thủ / nước tự ăn quân: không tính là nước "Mở"
+      // (cần đi thường để ăn gánh hoặc dùng nút "Mở" ở lượt thích hợp theo luật)
       const ownCaptures = computeCapturesForMove(board, player, fr, fc, tr, tc);
       if (ownCaptures.length > 0) return null;
 
@@ -2868,16 +2869,13 @@
         SoundFX.playSelect();
 
         if (state.isMoSelecting) {
-          // Tự động chọn sẵn quân nếu chỉ có 1 quân có thể Mở
           const uniqueSources = Array.from(new Set(state.availableMoMoves.map(m => `${m.fr},${m.fc}`)));
-          if (uniqueSources.length === 1) {
-            const [sr, sc] = uniqueSources[0].split(',').map(Number);
-            state.selected = [sr, sc];
-          } else if (state.selected) {
+          // Chỉ tô sáng các quân có thể Mở; nếu đang chọn sẵn 1 quân không hợp lệ thì bỏ chọn để tự bấm chọn
+          if (state.selected) {
             const stillValid = uniqueSources.includes(`${state.selected[0]},${state.selected[1]}`);
             if (!stillValid) state.selected = null;
           }
-          setStatusNotice('Chạm quân sáng xanh và kéo ra để mở khe gánh mời đối thủ.');
+          setStatusNotice('Chạm vào quân sáng xanh để chọn, sau đó kéo sang ô trống để mở gánh.');
         } else {
           const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
           setStatusNotice(`Đã hủy chế độ Mở. Chạm quân ${sideName.toLowerCase()} để đi.`);
