@@ -675,7 +675,8 @@
           <div>
             <label for="selectGameMode" class="block text-xs font-semibold text-amber-200/80 mb-1">Chi tiết đối thủ</label>
             <select id="selectGameMode" class="w-full rounded-xl bg-stone-900/90 border border-amber-500/30 px-3 py-2 text-xs sm:text-sm text-amber-100 focus:outline-none focus:border-amber-400">
-              <option value="ai-hard" selected>Đấu với Máy (Cao thủ)</option>
+              <option value="ai-master" selected>Đấu với Máy (Đại cao thủ)</option>
+              <option value="ai-hard">Đấu với Máy (Cao thủ)</option>
               <option value="ai-easy">Đấu với Máy (Tập sự)</option>
               <option value="pvp">2 Người chơi theo lượt</option>
               <option value="online">Chơi Online (Mời bạn)</option>
@@ -761,7 +762,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v12 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v13 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -1046,7 +1047,7 @@
       board: Array.from({ length: 5 }, () => Array(5).fill(EMPTY)),
       turn: BLUE,
       selected: null, // [r, c]
-      gameMode: 'ai-hard', // 'ai-hard' | 'ai-easy' | 'pvp' | 'online'
+      gameMode: 'ai-master', // 'ai-master' | 'ai-hard' | 'ai-easy' | 'pvp' | 'online'
       formation: 'symmetric', // 'symmetric' | 'right-wing' | 'left-wing'
       enforceMoRule: true,
       isMoSelecting: false,      // Người chơi đang bật chế độ thao tác "Mở"
@@ -1674,7 +1675,7 @@
 
         // Cập nhật trạng thái nút "Mở" (tùy chọn của người chơi trong lượt)
         if (btnMoAction && btnMoActionLabel) {
-          const isAITurnNow = (state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED;
+          const isAITurnNow = (state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED;
           const isOtherOnlineNow = state.gameMode === 'online' && (!state.onlineRoomId || state.turn !== state.onlinePlayerRole);
           const canUseMoBtn = state.enforceMoRule && !isForcedResponse && !isAITurnNow && !isOtherOnlineNow && state.availableMoMoves.length > 0;
 
@@ -1713,6 +1714,7 @@
 
       // Cập nhật dòng phụ đề chế độ chơi trên header
       const modeNames = {
+        'ai-master': 'Đấu Máy (Đại cao thủ)',
         'ai-hard': 'Đấu Máy (Cao thủ)',
         'ai-easy': 'Đấu Máy (Tập sự)',
         'pvp': '2 Người chơi',
@@ -1733,7 +1735,7 @@
       const qOnline = document.getElementById('quickModeOnline');
       const activeCls = 'py-2 px-2 rounded-lg bg-amber-600 text-stone-950 transition';
       const idleCls = 'py-2 px-2 rounded-lg text-amber-200/80 hover:text-amber-100 transition';
-      qAI.className = (state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') ? activeCls : idleCls;
+      qAI.className = (state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') ? activeCls : idleCls;
       qPvP.className = state.gameMode === 'pvp' ? activeCls : idleCls;
       qOnline.className = state.gameMode === 'online' ? activeCls : idleCls;
 
@@ -1944,7 +1946,7 @@
       const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
 
       const isAITurn =
-        (state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') &&
+        (state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') &&
         state.turn === RED;
 
       if (state.forcedGanhMoves.length > 0) {
@@ -1973,7 +1975,7 @@
     function handleCellClick(r, c) {
       if (state.gameOver) return;
 
-      if ((state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED) {
+      if ((state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED) {
         return;
       }
 
@@ -2091,20 +2093,95 @@
     function evaluateBoard(board, aiPlayer) {
       const opp = aiPlayer === BLUE ? RED : BLUE;
       let score = 0;
+      let aiMoves = 0;
+      let oppMoves = 0;
+
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
-          if (board[r][c] === aiPlayer) {
-            score += 100;
-            if (hasDiagonalAt(r, c)) score += 12;
-            if (r === 2 && c === 2) score += 18;
-          } else if (board[r][c] === opp) {
-            score -= 100;
-            if (hasDiagonalAt(r, c)) score -= 12;
-            if (r === 2 && c === 2) score -= 18;
+          const val = board[r][c];
+          if (val === aiPlayer) {
+            score += 120;
+            if (hasDiagonalAt(r, c)) score += 16;
+            if (r === 2 && c === 2) score += 26;
+            for (const [nr, nc] of getNeighbors(r, c)) {
+              if (board[nr][nc] === EMPTY) aiMoves++;
+            }
+          } else if (val === opp) {
+            score -= 120;
+            if (hasDiagonalAt(r, c)) score -= 16;
+            if (r === 2 && c === 2) score -= 26;
+            for (const [nr, nc] of getNeighbors(r, c)) {
+              if (board[nr][nc] === EMPTY) oppMoves++;
+            }
           }
         }
       }
+
+      // Độ cơ động (tránh quân bị bó thế/chẹt)
+      score += (aiMoves - oppMoves) * 4;
       return score;
+    }
+
+    function applySimMove(board, player, move) {
+      const next = board.map(row => [...row]);
+      next[move.tr][move.tc] = player;
+      next[move.fr][move.fc] = EMPTY;
+      for (const [cr, cc] of move.captures) {
+        next[cr][cc] = player;
+      }
+      return next;
+    }
+
+    function minimaxAlphaBeta(board, turn, depth, alpha, beta, aiPlayer, activeInvite, enforceMo) {
+      const opp = aiPlayer === BLUE ? RED : BLUE;
+      let aiCount = 0;
+      let oppCount = 0;
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (board[r][c] === aiPlayer) aiCount++;
+          else if (board[r][c] === opp) oppCount++;
+        }
+      }
+      if (oppCount === 0) return 100000 + depth * 500;
+      if (aiCount === 0) return -100000 - depth * 500;
+
+      const forced = computeForcedMovesFromActiveInvite(board, turn, enforceMo, activeInvite);
+      const moves = forced.length > 0 ? forced : getAllValidMoves(board, turn);
+      if (moves.length === 0) {
+        return turn === aiPlayer ? -90000 - depth * 500 : 90000 + depth * 500;
+      }
+
+      if (depth === 0) {
+        return evaluateBoard(board, aiPlayer);
+      }
+
+      // Sắp xếp nước đi ăn quân lên trước để cắt tỉa alpha-beta nhanh hơn
+      moves.sort((a, b) => b.captures.length - a.captures.length);
+
+      const nextTurn = turn === BLUE ? RED : BLUE;
+
+      if (turn === aiPlayer) {
+        let maxEval = -Infinity;
+        for (const m of moves) {
+          const nextBoard = applySimMove(board, turn, m);
+          const nextInvite = forced.length > 0 ? null : null;
+          const ev = minimaxAlphaBeta(nextBoard, nextTurn, depth - 1, alpha, beta, aiPlayer, nextInvite, enforceMo) + m.captures.length * 35;
+          if (ev > maxEval) maxEval = ev;
+          if (ev > alpha) alpha = ev;
+          if (beta <= alpha) break;
+        }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (const m of moves) {
+          const nextBoard = applySimMove(board, turn, m);
+          const ev = minimaxAlphaBeta(nextBoard, nextTurn, depth - 1, alpha, beta, aiPlayer, null, enforceMo) - m.captures.length * 35;
+          if (ev < minEval) minEval = ev;
+          if (ev < beta) beta = ev;
+          if (beta <= alpha) break;
+        }
+        return minEval;
+      }
     }
 
     function performAIMove() {
@@ -2142,26 +2219,23 @@
         return;
       }
 
-      // Chế độ Cao thủ: đánh giá cả nước đi thường lẫn nước đi kết hợp bấm nút "Mở" (bẫy gánh phản công / ép thế)
+      const isMaster = state.gameMode === 'ai-master';
+      const searchDepth = isMaster ? 4 : 2;
+      const noiseScale = isMaster ? 1.5 : 8;
       const evaluatedOptions = [];
 
       for (const m of candidateMoves) {
-        const nextBoard = state.board.map(row => [...row]);
-        nextBoard[m.tr][m.tc] = RED;
-        nextBoard[m.fr][m.fc] = EMPTY;
-        for (const [cr, cc] of m.captures) {
-          nextBoard[cr][cc] = RED;
-        }
-
-        let moveScore = evaluateBoard(nextBoard, RED) + m.captures.length * 140;
-
-        const oppMoves = getAllValidMoves(nextBoard, BLUE);
-        let maxOppCap = 0;
-        for (const om of oppMoves) {
-          if (om.captures.length > maxOppCap) maxOppCap = om.captures.length;
-        }
-        moveScore -= maxOppCap * 135;
-        moveScore += (Math.random() - 0.5) * 8;
+        const nextBoard = applySimMove(state.board, RED, m);
+        const searchScore = minimaxAlphaBeta(
+          nextBoard,
+          BLUE,
+          searchDepth - 1,
+          -Infinity,
+          Infinity,
+          RED,
+          null,
+          state.enforceMoRule
+        ) + m.captures.length * (isMaster ? 165 : 140);
 
         evaluatedOptions.push({
           fr: m.fr,
@@ -2169,7 +2243,7 @@
           tr: m.tr,
           tc: m.tc,
           moInvite: null,
-          score: moveScore
+          score: searchScore + (Math.random() - 0.5) * noiseScale
         });
 
         // Nếu nước đi này đủ điều kiện "Mở" và luật Mở đang bật -> tính thêm phương án AI chủ động bấm nút "Mở"
@@ -2185,49 +2259,37 @@
               toC: m.tc,
               byPlayer: RED
             };
-            // Mô phỏng phản ứng bắt buộc của người chơi (Xanh) khi bị Máy Mở
             const forcedBlueMoves = computeForcedMovesFromActiveInvite(nextBoard, BLUE, true, moInvite);
             if (forcedBlueMoves.length > 0) {
               let worstBlueReplyScore = Infinity;
 
               for (const bm of forcedBlueMoves) {
-                const boardAfterBlue = nextBoard.map(row => [...row]);
-                boardAfterBlue[bm.tr][bm.tc] = BLUE;
-                boardAfterBlue[bm.fr][bm.fc] = EMPTY;
-                for (const [bcr, bcc] of bm.captures) {
-                  boardAfterBlue[bcr][bcc] = BLUE;
-                }
-
-                // Tìm nước phản công tốt nhất của Máy (Đỏ) ngay sau khi Xanh buộc phải ăn gánh
-                const redFollowUps = getAllValidMoves(boardAfterBlue, RED);
-                let bestRedCounter = evaluateBoard(boardAfterBlue, RED) - bm.captures.length * 140;
-                for (const rm of redFollowUps) {
-                  const boardAfterRed = boardAfterBlue.map(row => [...row]);
-                  boardAfterRed[rm.tr][rm.tc] = RED;
-                  boardAfterRed[rm.fr][rm.fc] = EMPTY;
-                  for (const [rcr, rcc] of rm.captures) {
-                    boardAfterRed[rcr][rcc] = RED;
-                  }
-                  const counterVal = evaluateBoard(boardAfterRed, RED) + rm.captures.length * 145;
-                  if (counterVal > bestRedCounter) {
-                    bestRedCounter = counterVal;
-                  }
-                }
-
-                if (bestRedCounter < worstBlueReplyScore) {
-                  worstBlueReplyScore = bestRedCounter;
+                const boardAfterBlue = applySimMove(nextBoard, BLUE, bm);
+                const replyVal = minimaxAlphaBeta(
+                  boardAfterBlue,
+                  RED,
+                  isMaster ? 3 : 1,
+                  -Infinity,
+                  Infinity,
+                  RED,
+                  null,
+                  state.enforceMoRule
+                );
+                if (replyVal < worstBlueReplyScore) {
+                  worstBlueReplyScore = replyVal;
                 }
               }
 
-              // Thưởng điểm chiến thuật nếu bẫy Mở mang lại lợi thế hoặc tạo thế gài gánh hấp dẫn
-              const trapBonus = worstBlueReplyScore >= evaluateBoard(state.board, RED) - 30 ? 45 : -20;
+              const trapBonus = worstBlueReplyScore >= evaluateBoard(state.board, RED) - 20
+                ? (isMaster ? 75 : 45)
+                : -35;
               evaluatedOptions.push({
                 fr: m.fr,
                 fc: m.fc,
                 tr: m.tr,
                 tc: m.tc,
                 moInvite,
-                score: worstBlueReplyScore + trapBonus + (Math.random() - 0.5) * 10
+                score: worstBlueReplyScore + trapBonus + (Math.random() - 0.5) * noiseScale
               });
             }
           }
@@ -2284,7 +2346,7 @@
       }
 
       let steps = 1;
-      if ((state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === BLUE && state.history.length >= 2) {
+      if ((state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === BLUE && state.history.length >= 2) {
         steps = 2;
       }
 
@@ -2854,7 +2916,7 @@
         if (state.gameOver || !state.enforceMoRule) return;
         if (state.forcedGanhMoves.length > 0) return;
 
-        const isAITurn = (state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED;
+        const isAITurn = (state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED;
         const isOtherOnline = state.gameMode === 'online' && (!state.onlineRoomId || state.turn !== state.onlinePlayerRole);
         if (isAITurn || isOtherOnline) return;
 
@@ -2900,8 +2962,8 @@
         if (state.gameMode !== 'pvp' && state.gameMode !== 'online') return;
         SoundFX.playSelect();
         if (state.onlineRoomId) leaveOnlineRoom();
-        document.getElementById('selectGameMode').value = 'ai-hard';
-        state.gameMode = 'ai-hard';
+        document.getElementById('selectGameMode').value = 'ai-master';
+        state.gameMode = 'ai-master';
         startNewGame(true);
       });
 
