@@ -851,23 +851,42 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v24 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v26 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
           </button>
         </div>
 
-        <!-- Các nút tiện ích: Luật chơi & Cài đặt iPhone -->
-        <div class="pt-2 border-t border-amber-500/20 flex flex-wrap gap-2">
-          <button id="btnRules" type="button" class="flex-1 py-2 px-3 rounded-xl bg-stone-800/90 hover:bg-stone-700 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-            <span>📜</span>
-            <span>Luật chơi</span>
-          </button>
-          <button id="btnInstallIOS" type="button" class="hidden flex-1 py-2 px-3 rounded-xl bg-amber-600/25 border border-amber-400/40 hover:bg-amber-600/40 text-amber-200 text-xs font-semibold items-center justify-center gap-1.5 transition">
-            <span>📲</span>
-            <span>Cài lên iPhone</span>
-          </button>
+        <!-- Các nút tiện ích: Luật chơi, Đầu hàng & Cài đặt iPhone -->
+        <div class="pt-2 border-t border-amber-500/20 space-y-2">
+          <div id="utilsMainButtons" class="flex flex-wrap gap-2">
+            <button id="btnRules" type="button" class="flex-1 py-2 px-3 rounded-xl bg-stone-800/90 hover:bg-stone-700 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <span>📜</span>
+              <span>Luật chơi</span>
+            </button>
+            <button id="btnSurrender" type="button" class="flex-1 py-2 px-3 rounded-xl bg-rose-900/70 hover:bg-rose-800 border border-rose-400/40 text-rose-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <span>🏳️</span>
+              <span>Đầu hàng</span>
+            </button>
+            <button id="btnInstallIOS" type="button" class="hidden flex-1 py-2 px-3 rounded-xl bg-amber-600/25 border border-amber-400/40 hover:bg-amber-600/40 text-amber-200 text-xs font-semibold items-center justify-center gap-1.5 transition">
+              <span>📲</span>
+              <span>Cài lên iPhone</span>
+            </button>
+          </div>
+
+          <!-- Hộp xác nhận đầu hàng tách biệt 2 nút (không tự hết giờ, chống chạm nhầm) -->
+          <div id="surrenderConfirmBox" class="hidden p-2.5 rounded-xl bg-rose-950/80 border border-rose-400/50 space-y-2">
+            <div class="text-xs text-rose-100 font-semibold text-center">Bạn chắc chắn muốn xin đầu hàng ván này?</div>
+            <div class="flex gap-2">
+              <button id="btnCancelSurrender" type="button" class="flex-1 py-2 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 text-xs font-semibold transition">
+                Hủy
+              </button>
+              <button id="btnConfirmSurrender" type="button" class="flex-1 py-2 px-3 rounded-xl bg-red-600 hover:bg-red-500 border border-red-200 text-white text-xs font-extrabold shadow-md transition">
+                Xác nhận đầu hàng
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1836,8 +1855,15 @@
       }
       document.body.classList.toggle('has-chat-panel', isOnlineMode);
 
-      // Nút Đi lại
+      // Nút Đi lại & Nút Đầu hàng
       document.getElementById('btnUndo').disabled = state.history.length === 0 || state.gameMode === 'online';
+      const btnSurrender = document.getElementById('btnSurrender');
+      if (btnSurrender) {
+        const canSurrender = !state.gameOver && !(state.gameMode === 'online' && !state.onlineRoomId);
+        btnSurrender.disabled = !canSurrender;
+        btnSurrender.classList.toggle('opacity-40', !canSurrender);
+        btnSurrender.classList.toggle('pointer-events-none', !canSurrender);
+      }
 
       // Nhật ký nước đi
       const historyEl = document.getElementById('moveHistoryList');
@@ -3413,6 +3439,7 @@
           btnDone.classList.remove('btn-return-ready');
           btnDone.textContent = 'Quay lại bàn cờ';
         }
+        if (typeof resetSurrenderBtn === 'function') resetSurrenderBtn();
       };
       document.getElementById('btnSettings').addEventListener('click', () => {
         SoundFX.playSelect();
@@ -3559,6 +3586,70 @@
         document.getElementById('soundLabel').textContent = state.soundEnabled ? 'Đang bật' : 'Đã tắt';
         if (state.soundEnabled) SoundFX.playSelect();
       });
+
+      // Nút Đầu hàng (mở hộp 2 nút tách biệt Hủy / Xác nhận đầu hàng, không tự hết giờ)
+      const btnSurrender = document.getElementById('btnSurrender');
+      const surrenderConfirmBox = document.getElementById('surrenderConfirmBox');
+      const btnCancelSurrender = document.getElementById('btnCancelSurrender');
+      const btnConfirmSurrender = document.getElementById('btnConfirmSurrender');
+
+      const resetSurrenderBtn = () => {
+        if (surrenderConfirmBox) {
+          surrenderConfirmBox.classList.add('hidden');
+        }
+      };
+
+      if (btnSurrender && surrenderConfirmBox) {
+        btnSurrender.addEventListener('click', () => {
+          if (state.gameOver) return;
+          if (state.gameMode === 'online' && !state.onlineRoomId) return;
+          SoundFX.playSelect();
+          surrenderConfirmBox.classList.remove('hidden');
+        });
+      }
+
+      if (btnCancelSurrender) {
+        btnCancelSurrender.addEventListener('click', () => {
+          SoundFX.playSelect();
+          resetSurrenderBtn();
+        });
+      }
+
+      if (btnConfirmSurrender) {
+        btnConfirmSurrender.addEventListener('click', () => {
+          if (state.gameOver) return;
+          if (state.gameMode === 'online' && !state.onlineRoomId) return;
+
+          resetSurrenderBtn();
+          closeSettings();
+
+          let loserSide = state.turn;
+          if (state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') {
+            loserSide = BLUE;
+          } else if (state.gameMode === 'online' && state.onlinePlayerRole) {
+            loserSide = state.onlinePlayerRole;
+          }
+
+          const winnerSide = loserSide === BLUE ? RED : BLUE;
+          const loserName = loserSide === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
+          const winnerName = winnerSide === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
+          const reason = `${loserName} đã xin đầu hàng. ${winnerName} giành chiến thắng!`;
+
+          if (state.aiTimer) {
+            clearTimeout(state.aiTimer);
+            state.aiTimer = null;
+          }
+          state.selected = null;
+          state.isMoSelecting = false;
+          setStatusNotice(reason);
+          showVictoryModal(winnerSide, reason);
+          renderBoard();
+
+          if (state.gameMode === 'online' && state.onlineRoomId) {
+            pushOnlineRoomState();
+          }
+        });
+      }
 
       // Modal Luật chơi
       const rulesModal = document.getElementById('rulesModal');
