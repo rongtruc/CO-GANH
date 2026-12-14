@@ -83,6 +83,12 @@
     .max-w-2xl { max-width: 42rem; }
     .max-w-4xl { max-width: 56rem; }
     .max-h-32 { max-height: 8rem; }
+.h-20 { height: 5rem; }
+    .leading-snug { line-height: 1.375; }
+    .text-amber-200\/60 { color: rgba(253, 230, 138, 0.6); }
+    @media (min-width: 640px) {
+      .sm\:h-24 { height: 6rem; }
+    }
     .max-h-\[88vh\] { max-height: 88vh; }
     .max-h-\[90dvh\] { max-height: 90dvh; }
 
@@ -541,8 +547,8 @@
     }
 
     body.has-chat-panel .board-stage {
-      width: min(92vw, calc(100dvh - 305px), 600px);
-      height: min(92vw, calc(100dvh - 305px), 600px);
+      width: min(92vw, calc(100dvh - 320px), 580px);
+      height: min(92vw, calc(100dvh - 320px), 580px);
     }
 
     @media (min-width: 640px) {
@@ -552,8 +558,8 @@
       }
 
       body.has-chat-panel .board-stage {
-        width: min(88vw, calc(100dvh - 315px), 640px);
-        height: min(88vw, calc(100dvh - 315px), 640px);
+        width: min(88vw, calc(100dvh - 330px), 620px);
+        height: min(88vw, calc(100dvh - 330px), 620px);
       }
     }
 
@@ -704,10 +710,13 @@
     </div>
 
     <!-- Ô chat trực tiếp trong phòng Online -->
-    <div id="mainChatBox" class="hidden px-3 py-2 rounded-2xl parchment-panel space-y-1.5 text-xs">
-      <div id="chatMessagesList" class="h-20 sm:h-24 overflow-y-auto space-y-1 pr-1.5 selectable-text" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+    <div id="mainChatBox" class="hidden relative px-3 py-2 rounded-2xl parchment-panel space-y-1.5 text-xs shrink-0 overflow-hidden" style="max-height: 126px;">
+      <div id="chatMessagesList" class="h-20 sm:h-24 overflow-y-auto space-y-1 pr-1.5 selectable-text" style="max-height: 80px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
         <div class="text-[11px] text-amber-200/60 italic">Nhắn tin trò chuyện trực tiếp với đối thủ trong phòng.</div>
       </div>
+      <button id="btnJumpNewChat" type="button" class="hidden absolute right-3 bottom-11 z-20 px-2.5 py-0.5 rounded-full bg-amber-500 text-stone-950 font-bold text-[11px] shadow-md border border-amber-200 transition">
+        ↓ Tin mới
+      </button>
       <div class="flex items-center gap-1.5">
         <input id="chatInput" type="text" maxlength="200" placeholder="Nhập tin nhắn..." class="selectable-text flex-1 rounded-xl bg-stone-950/80 border border-amber-500/30 px-2.5 py-1.5 text-xs text-amber-100 focus:outline-none focus:border-amber-400" />
         <button id="btnSendChat" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs transition shrink-0">
@@ -842,7 +851,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v20 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v22 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -2622,8 +2631,26 @@
       }
     }
 
+    let hasUnreadChatBelow = false;
+
+    function syncJumpNewChatButton() {
+      const listEl = document.getElementById('chatMessagesList');
+      const jumpBtn = document.getElementById('btnJumpNewChat');
+      if (!listEl || !jumpBtn) return;
+
+      const distanceFromBottom = listEl.scrollHeight - (listEl.scrollTop + listEl.clientHeight);
+      const isAtBottom = distanceFromBottom <= 18;
+      if (isAtBottom) {
+        hasUnreadChatBelow = false;
+        jumpBtn.classList.add('hidden');
+      } else if (hasUnreadChatBelow) {
+        jumpBtn.classList.remove('hidden');
+      }
+    }
+
     function renderChatMessages(forceScrollBottom = false) {
       const listEl = document.getElementById('chatMessagesList');
+      const jumpBtn = document.getElementById('btnJumpNewChat');
       if (!listEl) return;
 
       const prevScrollHeight = listEl.scrollHeight;
@@ -2635,7 +2662,15 @@
         : null;
       const shouldAutoScroll = forceScrollBottom || isNearBottom || (lastMsg && lastMsg.isSelf);
 
+      if (!shouldAutoScroll && lastMsg && !lastMsg.isSelf) {
+        hasUnreadChatBelow = true;
+      } else if (shouldAutoScroll) {
+        hasUnreadChatBelow = false;
+      }
+
       if (!state.chatMessages || state.chatMessages.length === 0) {
+        hasUnreadChatBelow = false;
+        if (jumpBtn) jumpBtn.classList.add('hidden');
         listEl.innerHTML = '<div class="text-[11px] text-amber-200/60 italic">Nhắn tin trò chuyện trực tiếp với đối thủ trong phòng.</div>';
         return;
       }
@@ -2654,9 +2689,14 @@
       requestAnimationFrame(() => {
         if (shouldAutoScroll) {
           listEl.scrollTop = listEl.scrollHeight;
+          hasUnreadChatBelow = false;
+          if (jumpBtn) jumpBtn.classList.add('hidden');
         } else {
           // Giữ nguyên vị trí tin nhắn cũ khi người dùng đang cuộn lên đọc
           listEl.scrollTop = prevScrollTop;
+          if (jumpBtn && hasUnreadChatBelow) {
+            jumpBtn.classList.remove('hidden');
+          }
         }
       });
     }
@@ -3431,6 +3471,18 @@
       document.getElementById('btnCopyRoomCode').addEventListener('click', copyRoomCodeToClipboard);
       document.getElementById('btnCopyInviteLink').addEventListener('click', copyInviteLinkToClipboard);
       document.getElementById('btnLeaveOnlineRoom').addEventListener('click', leaveOnlineRoom);
+      const chatListEl = document.getElementById('chatMessagesList');
+      const jumpChatBtn = document.getElementById('btnJumpNewChat');
+      if (chatListEl) {
+        chatListEl.addEventListener('scroll', syncJumpNewChatButton, { passive: true });
+      }
+      if (jumpChatBtn) {
+        jumpChatBtn.addEventListener('click', () => {
+          hasUnreadChatBelow = false;
+          jumpChatBtn.classList.add('hidden');
+          renderChatMessages(true);
+        });
+      }
       document.getElementById('btnSendChat').addEventListener('click', sendChatMessage);
       document.getElementById('chatInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
