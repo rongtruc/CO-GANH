@@ -851,7 +851,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v22 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v24 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -931,6 +931,10 @@
           <h3 class="font-bold text-amber-300 text-base mb-1">4. Luật "Mở" (Tùy chọn mời đối thủ ăn gánh)</h3>
           <p>Thế mở là quyền chủ động của người chơi. Nhấn nút <strong>"Mở"</strong> trước khi đi để thực hiện nước mở gánh (kéo quân ở giữa hai quân nhà ra, hoặc hai quân đứng cạnh nhau rồi kéo 1 quân tách ra tạo khe ở giữa — không áp dụng khi hai quân cách nhau 2 ô rồi đi lại gần, và không áp dụng nếu đích đến là thế gánh ăn quân đối thủ). Khi bạn mở thế, đối thủ bắt buộc phải đi vào khe vừa mở để ăn gánh.</p>
         </div>
+        <div>
+          <h3 class="font-bold text-amber-300 text-base mb-1">5. Luật Xử Hòa (Lặp lại 3 lần)</h3>
+          <p>Nếu một bên lặp lại cùng một nước đi qua lại (đi rồi đi lại đúng nước đó) đủ <strong>03 lần</strong> trong ván cờ, ván đấu được xử <strong>Hòa</strong>.</p>
+        </div>
       </div>
       <div class="pt-4 mt-4 border-t border-amber-500/25 flex justify-end">
         <button id="btnConfirmRules" type="button" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-sm transition">
@@ -958,33 +962,8 @@
   </div>
 
   <script>
-    let peerScriptPromise = null;
     function loadPeerJSLibrary() {
-      if (window.Peer) return Promise.resolve(window.Peer);
-      if (peerScriptPromise) return peerScriptPromise;
-      const cdnUrls = [
-        'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js',
-        'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js'
-      ];
-      peerScriptPromise = (async () => {
-        for (const src of cdnUrls) {
-          try {
-            await new Promise((resolve, reject) => {
-              const script = document.createElement('script');
-              script.src = src;
-              script.async = true;
-              script.onload = () => window.Peer ? resolve() : reject(new Error('Peer undefined'));
-              script.onerror = () => reject(new Error('CDN failed: ' + src));
-              document.head.appendChild(script);
-            });
-            if (window.Peer) return window.Peer;
-          } catch (_) {}
-        }
-        peerScriptPromise = null;
-        throw new Error('Không thể tải thư viện kết nối P2P');
-      })();
-      return peerScriptPromise;
+      return Promise.resolve(true);
     }
 
     const BLUE = 1;
@@ -1167,6 +1146,9 @@
       recentCaptures: new Set(),
       gameOver: false,
       winner: null,
+      isDraw: false,
+      drawReason: '',
+      backAndForthCounts: {},
       soundEnabled: true,
       aiTimer: null,
       // Trạng thái chơi Online P2P (PeerJS)
@@ -1916,6 +1898,63 @@
       updateStatusNoticeMarquee();
     });
 
+    function getBoardSignature(board, turn) {
+      return `${turn}|` + board.map(row => row.join(',')).join(';');
+    }
+
+    function checkAndRecordBackAndForthDraw(player, fr, fc, tr, tc, boardAfterMove, nextTurn) {
+      // Xét hành vi "đi đi lại lại một nước" của cùng một bên trên cùng một cặp ô:
+      // Lượt trước bên `player` vừa đi từ (tr, tc) -> (fr, fc), nay đi ngược lại (fr, fc) -> (tr, tc)
+      let prevPlayerMove = null;
+      for (let i = state.moveLogs.length - 1; i >= 0; i--) {
+        if (state.moveLogs[i].player === player) {
+          prevPlayerMove = state.moveLogs[i];
+          break;
+        }
+      }
+
+      const curFromName = cellName(fr, fc);
+      const curToName = cellName(tr, tc);
+      const isReverseOfPrev = prevPlayerMove &&
+        prevPlayerMove.from === curToName &&
+        prevPlayerMove.to === curFromName;
+
+      if (!isReverseOfPrev) {
+        return false;
+      }
+
+      const pairKey = `${player}:${[curFromName, curToName].sort().join('<->')}|${getBoardSignature(boardAfterMove, nextTurn)}`;
+      const nextCount = (state.backAndForthCounts[pairKey] || 0) + 1;
+      state.backAndForthCounts[pairKey] = nextCount;
+
+      if (nextCount >= 3) {
+        return true;
+      }
+      return false;
+    }
+
+    function showDrawModal(reason) {
+      state.gameOver = true;
+      state.winner = null;
+      state.isDraw = true;
+      state.drawReason = reason || 'Đi đi lại lại một nước 03 lần.';
+      SoundFX.playSelect();
+
+      const titleEl = document.getElementById('victoryTitle');
+      const subEl = document.getElementById('victorySubtitle');
+      const badgeEl = document.getElementById('victoryBadge');
+
+      if (titleEl) titleEl.textContent = 'Ván Cờ Hòa!';
+      if (badgeEl) badgeEl.textContent = '🤝';
+      if (subEl) subEl.textContent = state.drawReason;
+
+      const modal = document.getElementById('victoryModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
     function checkGameEnd() {
       let blueCount = 0;
       let redCount = 0;
@@ -2027,6 +2066,17 @@
 
       const wasForcedResponse = state.forcedGanhMoves.length > 0;
       const isMoDeclaration = Boolean(createdMoInvite);
+      const nextTurnAfterMove = player === BLUE ? RED : BLUE;
+
+      const triggeredBackAndForthDraw = checkAndRecordBackAndForthDraw(
+        player,
+        fr,
+        fc,
+        tr,
+        tc,
+        state.board,
+        nextTurnAfterMove
+      );
 
       state.moveLogs.push({
         player,
@@ -2040,7 +2090,21 @@
       state.activeMoInvite = createdMoInvite;
       state.isMoSelecting = false;
       state.selected = null;
-      state.turn = player === BLUE ? RED : BLUE;
+      state.turn = nextTurnAfterMove;
+
+      if (triggeredBackAndForthDraw) {
+        state.isDraw = true;
+        state.winner = null;
+        state.gameOver = true;
+        state.drawReason = `${player === BLUE ? 'Xanh Chàm' : 'Đỏ Son'} đi đi lại lại nước ${cellName(fr, fc)} ↔ ${cellName(tr, tc)} đủ 03 lần — Xử Hòa!`;
+        setStatusNotice(state.drawReason);
+        renderBoard();
+        showDrawModal(state.drawReason);
+        if (!fromRemote && state.gameMode === 'online' && state.onlineRoomId) {
+          pushOnlineRoomState();
+        }
+        return true;
+      }
 
       if (isMoDeclaration) {
         SoundFX.playMoAlert();
@@ -2470,6 +2534,9 @@
       state.recentCaptures.clear();
       state.gameOver = false;
       state.winner = null;
+      state.isDraw = false;
+      state.drawReason = '';
+      state.backAndForthCounts = {};
 
       prepareTurn();
       renderBoard();
@@ -2507,6 +2574,8 @@
         state.recentCaptures.clear();
         state.gameOver = false;
         state.winner = null;
+        state.isDraw = false;
+        state.drawReason = '';
 
         const modal = document.getElementById('victoryModal');
         modal.classList.add('hidden');
@@ -2523,22 +2592,16 @@
      * CHẾ ĐỘ CHƠI ONLINE TRỰC TIẾP P2P (TẠO PHÒNG, GỬI LINK MỜI & ĐỒNG BỘ PEERJS)
      * ============================================================================
      */
-    const PEER_ID_PREFIX = 'coganh-vn-p2p-';
-    const PEER_ICE_CONFIG = {
-      debug: 0,
-      pingInterval: 5000,
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:stun.cloudflare.com:3478' }
-        ]
-      }
-    };
+    const RELAY_TOPIC_PREFIX = 'coganh-vn-room-v1-';
+    const NTFY_BASE_URL = 'https://ntfy.sh';
 
-    let peerKeepAliveTimer = null;
-    let peerConnectTimeout = null;
+    let relayPollTimer = null;
+    let relayHeartbeatTimer = null;
+    let relayPollAbortController = null;
+    let relayChannel = null;
+    let relayClientId = 'cli-' + Math.random().toString(36).slice(2, 10);
+    let relaySeenIds = new Set();
+    let relaySinceParam = 'all';
 
     function setOnlineFeedback(msg) {
       const el = document.getElementById('onlineFeedbackMsg');
@@ -2575,7 +2638,7 @@
       }
 
       const btnDone = document.getElementById('btnDoneSettings');
-      if (state.peerGuestConnected && state.peerConn && state.peerConn.open) {
+      if (state.peerGuestConnected) {
         badgeEl.textContent = 'Đã kết nối 2 người';
         badgeEl.className = 'px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200';
         if (btnDone) {
@@ -2597,14 +2660,7 @@
         setOnlineFeedback('Điện thoại đang ngoại tuyến. Hãy bật mạng để dùng chế độ Online.');
         return false;
       }
-      try {
-        await loadPeerJSLibrary();
-        return true;
-      } catch (err) {
-        console.error('Lỗi tải thư viện P2P:', err);
-        setOnlineFeedback('Không thể tải mô-đun kết nối Online. Kiểm tra mạng và thử lại.');
-        return false;
-      }
+      return true;
     }
 
     function buildSyncPayload() {
@@ -2618,17 +2674,39 @@
         moveLogs: state.moveLogs,
         gameOver: state.gameOver,
         winner: state.winner,
+        isDraw: state.isDraw,
+        drawReason: state.drawReason,
         updatedAt: Date.now()
       };
     }
 
-    function pushOnlineRoomState() {
-      if (!state.peerConn || !state.peerConn.open) return;
-      try {
-        state.peerConn.send(buildSyncPayload());
-      } catch (err) {
-        console.warn('Lỗi gửi nước đi P2P:', err);
+    function sendRelayEnvelope(payloadObj) {
+      if (!state.onlineRoomId) return;
+      const roomCode = state.onlineRoomId;
+      const topic = RELAY_TOPIC_PREFIX + roomCode.toLowerCase();
+      const envelope = {
+        msgId: relayClientId + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        senderId: relayClientId,
+        role: state.onlinePlayerRole,
+        payload: payloadObj
+      };
+      relaySeenIds.add(envelope.msgId);
+
+      if (relayChannel) {
+        try { relayChannel.postMessage({ roomCode, envelope }); } catch (_) {}
       }
+
+      if (navigator.onLine) {
+        fetch(`${NTFY_BASE_URL}/${encodeURIComponent(topic)}`, {
+          method: 'POST',
+          body: JSON.stringify(envelope)
+        }).catch(() => {});
+      }
+    }
+
+    function pushOnlineRoomState() {
+      if (!state.onlineRoomId) return;
+      sendRelayEnvelope(buildSyncPayload());
     }
 
     let hasUnreadChatBelow = false;
@@ -2717,12 +2795,8 @@
       inputEl.value = '';
       renderChatMessages(true);
 
-      if (state.peerConn && state.peerConn.open) {
-        try {
-          state.peerConn.send({ type: 'CHAT_MSG', payload: msgObj });
-        } catch (err) {
-          console.warn('Lỗi gửi tin nhắn chat:', err);
-        }
+      if (state.onlineRoomId) {
+        sendRelayEnvelope({ type: 'CHAT_MSG', payload: msgObj });
       }
     }
 
@@ -2741,12 +2815,27 @@
         return;
       }
       if (data.type === 'HELLO_GUEST') {
-        if (state.onlinePlayerRole === BLUE && state.peerConn && state.peerConn.open) {
-          state.peerConn.send(buildSyncPayload());
+        if (!state.peerGuestConnected) {
+          state.peerGuestConnected = true;
+          updateOnlineRoomUI();
+          SoundFX.playSelect();
+          setOnlineFeedback('Bạn chơi đã vào phòng! Đang đấu trực tiếp.');
+          setStatusNotice(state.turn === BLUE ? 'Bạn chơi đã vào! Lượt của bạn (Xanh Chàm).' : 'Bạn chơi đã vào! Đang chờ Đỏ Son...');
+          renderBoard();
+        }
+        if (state.onlinePlayerRole === BLUE && state.onlineRoomId) {
+          sendRelayEnvelope(buildSyncPayload());
         }
         return;
       }
       if (data.type !== 'SYNC_STATE') return;
+
+      if (!state.peerGuestConnected && state.onlinePlayerRole === RED) {
+        state.peerGuestConnected = true;
+        updateOnlineRoomUI();
+        SoundFX.playSelect();
+        setOnlineFeedback(`Đã kết nối vào phòng ${state.onlineRoomId} (vai Đỏ Son).`);
+      }
 
       if (Array.isArray(data.boardFlat) && data.boardFlat.length === 25) {
         const nextBoard = [];
@@ -2790,6 +2879,8 @@
       const wasGameOver = state.gameOver;
       state.gameOver = Boolean(data.gameOver);
       state.winner = data.winner || null;
+      state.isDraw = Boolean(data.isDraw);
+      state.drawReason = data.drawReason || '';
       state.selected = null;
 
       if (!state.gameOver) {
@@ -2812,9 +2903,13 @@
         ? getAllValidMoMoves(state.board, state.turn)
         : [];
 
-      if (state.gameOver && !wasGameOver && state.winner) {
-        const reason = state.winner === BLUE ? 'Xanh Chàm đã giành chiến thắng!' : 'Đỏ Son đã giành chiến thắng!';
-        showVictoryModal(state.winner, reason);
+      if (state.gameOver && !wasGameOver) {
+        if (state.isDraw) {
+          showDrawModal(state.drawReason || 'Đi đi lại lại một nước 03 lần — Xử Hòa!');
+        } else if (state.winner) {
+          const reason = state.winner === BLUE ? 'Xanh Chàm đã giành chiến thắng!' : 'Đỏ Son đã giành chiến thắng!';
+          showVictoryModal(state.winner, reason);
+        }
       } else if (!state.gameOver) {
         const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
         const isMyTurn = state.turn === state.onlinePlayerRole;
@@ -2830,91 +2925,103 @@
       renderBoard();
     }
 
-    function startPeerKeepAlive() {
-      if (peerKeepAliveTimer) clearInterval(peerKeepAliveTimer);
-      peerKeepAliveTimer = setInterval(() => {
-        if (state.peerConn && state.peerConn.open) {
-          try { state.peerConn.send({ type: 'PING', t: Date.now() }); } catch (_) {}
+    function handleIncomingEnvelope(envelope, expectedRoomCode) {
+      if (!envelope || typeof envelope !== 'object') return;
+      if (envelope.senderId === relayClientId) return;
+      if (envelope.msgId && relaySeenIds.has(envelope.msgId)) return;
+      if (envelope.msgId) {
+        relaySeenIds.add(envelope.msgId);
+        if (relaySeenIds.size > 400) {
+          const first = relaySeenIds.values().next().value;
+          relaySeenIds.delete(first);
         }
-      }, 8000);
+      }
+      if (!state.onlineRoomId || state.onlineRoomId !== expectedRoomCode) return;
+      applyRemoteSyncData(envelope.payload);
     }
 
-    function bindPeerConnectionEvents(conn, isHost) {
-      state.peerConn = conn;
+    function startRelayLoop(roomCode) {
+      stopRelayLoop();
+      const topic = RELAY_TOPIC_PREFIX + roomCode.toLowerCase();
 
-      const handleConnReady = () => {
-        if (peerConnectTimeout) {
-          clearTimeout(peerConnectTimeout);
-          peerConnectTimeout = null;
-        }
-        if (state.peerGuestConnected) return;
-        state.peerGuestConnected = true;
-        updateOnlineRoomUI();
-        startPeerKeepAlive();
-        SoundFX.playSelect();
-
-        if (isHost) {
-          conn.send(buildSyncPayload());
-          setOnlineFeedback('Bạn chơi đã vào phòng! Đang đấu trực tiếp.');
-          setStatusNotice(state.turn === BLUE ? 'Bạn chơi đã vào! Lượt của bạn (Xanh Chàm).' : 'Bạn chơi đã vào! Đang chờ Đỏ Son...');
-        } else {
-          conn.send({ type: 'HELLO_GUEST' });
-          setOnlineFeedback(`Đã kết nối vào phòng ${state.onlineRoomId} (vai Đỏ Son).`);
-          setStatusNotice('Đã kết nối! Đang chờ chủ phòng (Xanh Chàm) đi trước...');
-        }
-        renderBoard();
-      };
-
-      if (conn.open) {
-        handleConnReady();
-      } else {
-        conn.on('open', handleConnReady);
+      if ('BroadcastChannel' in window) {
+        try {
+          relayChannel = new BroadcastChannel(topic);
+          relayChannel.onmessage = (ev) => {
+            if (ev.data && ev.data.roomCode === roomCode) {
+              handleIncomingEnvelope(ev.data.envelope, roomCode);
+            }
+          };
+        } catch (_) {}
       }
 
-      conn.on('data', (data) => {
-        if (!state.peerGuestConnected) {
-          handleConnReady();
+      relayHeartbeatTimer = setInterval(() => {
+        if (!state.onlineRoomId || state.onlineRoomId !== roomCode) return;
+        if (state.onlinePlayerRole === RED) {
+          sendRelayEnvelope({ type: 'HELLO_GUEST' });
+        } else if (state.onlinePlayerRole === BLUE && state.peerGuestConnected) {
+          sendRelayEnvelope(buildSyncPayload());
         }
-        applyRemoteSyncData(data);
-      });
+      }, 2500);
 
-      conn.on('close', () => {
-        if (peerKeepAliveTimer) {
-          clearInterval(peerKeepAliveTimer);
-          peerKeepAliveTimer = null;
+      const pollOnce = async () => {
+        if (!state.onlineRoomId || state.onlineRoomId !== roomCode || !navigator.onLine) return;
+        if (relayPollAbortController) {
+          try { relayPollAbortController.abort(); } catch (_) {}
         }
-        state.peerGuestConnected = false;
-        state.peerConn = null;
-        updateOnlineRoomUI();
-        setOnlineFeedback('Đối thủ đã ngắt kết nối khỏi phòng.');
-        setStatusNotice('Đối thủ đã rời phòng hoặc mất kết nối mạng.');
-        renderBoard();
-      });
+        relayPollAbortController = new AbortController();
+        try {
+          const res = await fetch(
+            `${NTFY_BASE_URL}/${encodeURIComponent(topic)}/json?since=${encodeURIComponent(relaySinceParam)}&poll=1`,
+            { cache: 'no-store', signal: relayPollAbortController.signal }
+          );
+          if (!res.ok) return;
+          const rawText = await res.text();
+          const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          for (const line of lines) {
+            let item = null;
+            try { item = JSON.parse(line); } catch (_) { continue; }
+            if (item && typeof item.time === 'number' && item.time > 0) {
+              relaySinceParam = String(Math.max(0, item.time - 1));
+            }
+            if (item && item.event === 'message' && typeof item.message === 'string') {
+              try {
+                const env = JSON.parse(item.message);
+                handleIncomingEnvelope(env, roomCode);
+              } catch (_) {}
+            }
+          }
+        } catch (_) {}
+      };
 
-      conn.on('error', (err) => {
-        console.warn('Lỗi kênh dữ liệu P2P:', err);
-        setOnlineFeedback('Kết nối với đối thủ bị gián đoạn. Hãy thử vào lại phòng.');
-      });
+      pollOnce();
+      relayPollTimer = setInterval(pollOnce, 1200);
+    }
+
+    function stopRelayLoop() {
+      if (relayPollTimer) {
+        clearInterval(relayPollTimer);
+        relayPollTimer = null;
+      }
+      if (relayHeartbeatTimer) {
+        clearInterval(relayHeartbeatTimer);
+        relayHeartbeatTimer = null;
+      }
+      if (relayPollAbortController) {
+        try { relayPollAbortController.abort(); } catch (_) {}
+        relayPollAbortController = null;
+      }
+      if (relayChannel) {
+        try { relayChannel.close(); } catch (_) {}
+        relayChannel = null;
+      }
     }
 
     function cleanupPeerObjects() {
-      if (peerKeepAliveTimer) {
-        clearInterval(peerKeepAliveTimer);
-        peerKeepAliveTimer = null;
-      }
-      if (peerConnectTimeout) {
-        clearTimeout(peerConnectTimeout);
-        peerConnectTimeout = null;
-      }
-      if (state.peerConn) {
-        try { state.peerConn.close(); } catch (_) {}
-        state.peerConn = null;
-      }
-      if (state.peerInstance) {
-        try { state.peerInstance.destroy(); } catch (_) {}
-        state.peerInstance = null;
-      }
+      stopRelayLoop();
       state.peerGuestConnected = false;
+      state.peerConn = null;
+      state.peerInstance = null;
     }
 
     async function createOnlineRoom() {
@@ -2922,6 +3029,8 @@
       if (!ok) return;
 
       cleanupPeerObjects();
+      relaySeenIds.clear();
+      relaySinceParam = String(Math.max(0, Math.floor(Date.now() / 1000) - 5));
 
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
@@ -2935,53 +3044,17 @@
 
       state.chatMessages = [];
       renderChatMessages();
-      state.chatMessages = [];
-      renderChatMessages();
       state.onlineRoomId = code;
       state.onlinePlayerRole = BLUE;
+      state.peerGuestConnected = false;
       updateOnlineRoomUI();
-      setOnlineFeedback('Đang khởi tạo phòng trực tuyến...');
-
-      const peer = new window.Peer(PEER_ID_PREFIX + code, PEER_ICE_CONFIG);
-      state.peerInstance = peer;
-
-      peer.on('open', () => {
-        updateOnlineRoomUI();
-        setOnlineFeedback('Đã tạo phòng! Nhấn "Chép mã" hoặc "Sao chép link mời" để gửi cho bạn chơi.');
-        setStatusNotice(`Phòng ${code}: Đang chờ bạn chơi vào...`);
-      });
-
-      peer.on('connection', (conn) => {
-        if (state.peerConn && state.peerConn.open) {
-          conn.close();
-          return;
-        }
-        bindPeerConnectionEvents(conn, true);
-      });
-
-      peer.on('disconnected', () => {
-        if (state.peerInstance && !state.peerInstance.destroyed) {
-          try { state.peerInstance.reconnect(); } catch (_) {}
-        }
-      });
-
-      peer.on('error', (err) => {
-        console.error('Lỗi PeerJS chủ phòng:', err);
-        if (err && err.type === 'unavailable-id') {
-          setOnlineFeedback('Mã phòng trùng, đang tạo lại mã khác...');
-          setTimeout(() => createOnlineRoom(), 300);
-          return;
-        }
-        state.onlineRoomId = null;
-        state.onlinePlayerRole = null;
-        cleanupPeerObjects();
-        updateOnlineRoomUI();
-        setOnlineFeedback('Không thể mở phòng lúc này. Vui lòng kiểm tra mạng và thử lại.');
-      });
+      startRelayLoop(code);
+      sendRelayEnvelope(buildSyncPayload());
+      setOnlineFeedback('Đã mở phòng! Nhấn "Chép mã" hoặc "Sao chép link mời" để gửi cho bạn chơi.');
+      setStatusNotice(`Phòng ${code}: Đang chờ bạn chơi vào...`);
     }
 
     async function joinOnlineRoom(rawCode) {
-      // Hỗ trợ cả người dùng dán nguyên link mời hoặc chỉ nhập mã 6 ký tự
       let extracted = (rawCode || '').trim();
       if (extracted.includes('room=')) {
         try {
@@ -3002,43 +3075,18 @@
       if (!ok) return;
 
       cleanupPeerObjects();
+      relaySeenIds.clear();
+      relaySinceParam = 'all';
       startNewGame(true);
 
       state.onlineRoomId = code;
       state.onlinePlayerRole = RED;
+      state.peerGuestConnected = false;
       updateOnlineRoomUI();
-      setOnlineFeedback(`Đang tìm và kết nối tới phòng ${code}...`);
+      setOnlineFeedback(`Đang kết nối vào phòng ${code}...`);
 
-      const peer = new window.Peer(PEER_ICE_CONFIG);
-      state.peerInstance = peer;
-
-      peerConnectTimeout = setTimeout(() => {
-        if (!state.peerGuestConnected && state.onlineRoomId === code) {
-          setOnlineFeedback(`Kết nối tới phòng ${code} quá thời gian chờ. Hãy bảo chủ phòng giữ màn hình mở và nhấn Vào phòng lại.`);
-        }
-      }, 14000);
-
-      peer.on('open', () => {
-        const conn = peer.connect(PEER_ID_PREFIX + code, {
-          reliable: true,
-          serialization: 'json'
-        });
-        bindPeerConnectionEvents(conn, false);
-      });
-
-      peer.on('error', (err) => {
-        console.error('Lỗi PeerJS khách mời:', err);
-        const isNotFound = err && err.type === 'peer-unavailable';
-        state.onlineRoomId = null;
-        state.onlinePlayerRole = null;
-        cleanupPeerObjects();
-        updateOnlineRoomUI();
-        setOnlineFeedback(
-          isNotFound
-            ? `Không tìm thấy phòng "${code}". Chủ phòng cần mở trang và tạo phòng trước.`
-            : 'Không thể kết nối tới phòng. Kiểm tra mã phòng và thử lại.'
-        );
-      });
+      startRelayLoop(code);
+      sendRelayEnvelope({ type: 'HELLO_GUEST' });
     }
 
     function leaveOnlineRoom() {
@@ -3108,7 +3156,7 @@
       copyTextSafely(state.onlineRoomId, `Đã sao chép mã phòng: ${state.onlineRoomId}`);
     }
 
-    function copyInviteLinkToClipboard() {
+        function copyInviteLinkToClipboard() {
       if (!state.onlineRoomId) return;
       SoundFX.playSelect();
       const inviteUrl = buildInviteUrl(state.onlineRoomId);
