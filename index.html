@@ -347,6 +347,12 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    .selectable-text {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+
     .font-serif-vn {
       font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
     }
@@ -483,6 +489,24 @@
       animation: moBannerPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    @keyframes readyReturnPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75), 0 4px 14px rgba(16, 185, 129, 0.45);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 7px rgba(52, 211, 153, 0), 0 6px 20px rgba(52, 211, 153, 0.7);
+      }
+    }
+
+    .btn-return-ready {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+      color: #052e16 !important;
+      border: 1.5px solid #a7f3d0 !important;
+      animation: readyReturnPulse 1.35s ease-in-out infinite;
+    }
+
     /* Thẻ bảng điều khiển giấy dó cổ điển */
     .parchment-panel {
       background: linear-gradient(180deg, rgba(64, 41, 22, 0.98) 0%, rgba(42, 25, 13, 0.99) 100%);
@@ -494,12 +518,23 @@
     .board-stage {
       width: min(93vw, calc(100dvh - 190px), 640px);
       height: min(93vw, calc(100dvh - 190px), 640px);
+      transition: width 0.2s ease, height 0.2s ease;
+    }
+
+    body.has-chat-panel .board-stage {
+      width: min(92vw, calc(100dvh - 305px), 600px);
+      height: min(92vw, calc(100dvh - 305px), 600px);
     }
 
     @media (min-width: 640px) {
       .board-stage {
         width: min(90vw, calc(100dvh - 196px), 680px);
         height: min(90vw, calc(100dvh - 196px), 680px);
+      }
+
+      body.has-chat-panel .board-stage {
+        width: min(88vw, calc(100dvh - 315px), 640px);
+        height: min(88vw, calc(100dvh - 315px), 640px);
       }
     }
 
@@ -631,8 +666,8 @@
     </div>
   </main>
 
-  <!-- THANH TRẠNG THÁI & NÚT THAO TÁC "MỞ" PHÍA DƯỚI BÀN CỜ -->
-  <footer class="w-full max-w-2xl shrink-0">
+  <!-- THANH TRẠNG THÁI, NÚT THAO TÁC "MỞ" & Ô CHAT TRỰC TIẾP TRÊN MÀN HÌNH CHÍNH -->
+  <footer class="w-full max-w-2xl shrink-0 space-y-1.5">
     <div class="px-3 py-2 rounded-2xl parchment-panel flex items-center justify-between gap-2 text-xs sm:text-sm">
       <div class="flex items-center gap-2 shrink-0">
         <span id="turnDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
@@ -643,6 +678,19 @@
         <span>👐</span>
         <span id="btnMoActionLabel">Mở</span>
       </button>
+    </div>
+
+    <!-- Ô chat trực tiếp trong phòng Online -->
+    <div id="mainChatBox" class="hidden px-3 py-2 rounded-2xl parchment-panel space-y-1.5 text-xs">
+      <div id="chatMessagesList" class="max-h-20 overflow-y-auto space-y-1 pr-1 selectable-text">
+        <div class="text-[11px] text-amber-200/60 italic">Nhắn tin trò chuyện trực tiếp với đối thủ trong phòng.</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <input id="chatInput" type="text" maxlength="200" placeholder="Nhập tin nhắn..." class="selectable-text flex-1 rounded-xl bg-stone-950/80 border border-amber-500/30 px-2.5 py-1.5 text-xs text-amber-100 focus:outline-none focus:border-amber-400" />
+        <button id="btnSendChat" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs transition shrink-0">
+          Gửi
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -735,9 +783,15 @@
           </div>
 
           <div id="onlineActiveRoomControls" class="hidden space-y-2">
-            <div class="flex items-center justify-between bg-stone-950/70 rounded-xl px-3 py-2 border border-amber-500/20 text-xs">
-              <span>Mã phòng: <strong id="displayRoomCode" class="text-amber-300 tracking-wider">------</strong></span>
-              <span id="onlineRoleText" class="text-sky-300 font-semibold">Chủ phòng (Xanh Chàm)</span>
+            <div class="flex items-center justify-between gap-2 bg-stone-950/70 rounded-xl px-3 py-2 border border-amber-500/20 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span>Mã:</span>
+                <strong id="displayRoomCode" class="selectable-text text-amber-300 text-sm tracking-wider px-1.5 py-0.5 rounded bg-stone-900 border border-amber-500/30">------</strong>
+                <button id="btnCopyRoomCode" type="button" title="Sao chép mã phòng" class="px-2 py-0.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-amber-200 font-semibold text-[11px] transition">
+                  Chép mã
+                </button>
+              </div>
+              <span id="onlineRoleText" class="text-sky-300 font-semibold text-right">Chủ phòng (Xanh Chàm)</span>
             </div>
             <div class="flex gap-2">
               <button id="btnCopyInviteLink" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-semibold text-xs transition">
@@ -747,8 +801,11 @@
                 Rời phòng
               </button>
             </div>
+            <div id="manualCopyBox" class="hidden">
+              <input id="manualCopyInput" type="text" readonly class="selectable-text w-full rounded-lg bg-stone-950 border border-amber-400/40 px-2.5 py-1.5 text-[11px] text-amber-200 focus:outline-none" />
+            </div>
           </div>
-          <p id="onlineFeedbackMsg" class="text-[11px] text-amber-200/80 min-h-[16px]"></p>
+          <p id="onlineFeedbackMsg" class="selectable-text text-[11px] text-amber-200/85 min-h-[16px] leading-relaxed"></p>
         </div>
 
         <!-- Nhật ký nước đi -->
@@ -762,7 +819,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v14 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v17 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -873,17 +930,28 @@
     function loadPeerJSLibrary() {
       if (window.Peer) return Promise.resolve(window.Peer);
       if (peerScriptPromise) return peerScriptPromise;
-      peerScriptPromise = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-        script.async = true;
-        script.onload = () => window.Peer ? resolve(window.Peer) : reject(new Error('PeerJS not loaded'));
-        script.onerror = () => {
-          peerScriptPromise = null;
-          reject(new Error('Không thể tải thư viện kết nối P2P'));
-        };
-        document.head.appendChild(script);
-      });
+      const cdnUrls = [
+        'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js',
+        'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js'
+      ];
+      peerScriptPromise = (async () => {
+        for (const src of cdnUrls) {
+          try {
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = src;
+              script.async = true;
+              script.onload = () => window.Peer ? resolve() : reject(new Error('Peer undefined'));
+              script.onerror = () => reject(new Error('CDN failed: ' + src));
+              document.head.appendChild(script);
+            });
+            if (window.Peer) return window.Peer;
+          } catch (_) {}
+        }
+        peerScriptPromise = null;
+        throw new Error('Không thể tải thư viện kết nối P2P');
+      })();
       return peerScriptPromise;
     }
 
@@ -1074,7 +1142,8 @@
       onlinePlayerRole: null,
       peerInstance: null,
       peerConn: null,
-      peerGuestConnected: false
+      peerGuestConnected: false,
+      chatMessages: []
     };
 
     /**
@@ -1744,8 +1813,14 @@
       qPvP.className = state.gameMode === 'pvp' ? activeCls : idleCls;
       qOnline.className = state.gameMode === 'online' ? activeCls : idleCls;
 
-      // Hiện/ẩn bảng Phòng Online
-      document.getElementById('onlineRoomPanel').classList.toggle('hidden', state.gameMode !== 'online');
+      // Hiện/ẩn bảng Phòng Online & Ô chat trên màn hình chính
+      const isOnlineMode = state.gameMode === 'online';
+      document.getElementById('onlineRoomPanel').classList.toggle('hidden', !isOnlineMode);
+      const mainChatBox = document.getElementById('mainChatBox');
+      if (mainChatBox) {
+        mainChatBox.classList.toggle('hidden', !isOnlineMode);
+      }
+      document.body.classList.toggle('has-chat-panel', isOnlineMode);
 
       // Nút Đi lại
       document.getElementById('btnUndo').disabled = state.history.length === 0 || state.gameMode === 'online';
@@ -2388,6 +2463,21 @@
      * ============================================================================
      */
     const PEER_ID_PREFIX = 'coganh-vn-p2p-';
+    const PEER_ICE_CONFIG = {
+      debug: 0,
+      pingInterval: 5000,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+        ]
+      }
+    };
+
+    let peerKeepAliveTimer = null;
+    let peerConnectTimeout = null;
 
     function setOnlineFeedback(msg) {
       const el = document.getElementById('onlineFeedbackMsg');
@@ -2400,10 +2490,12 @@
       const badgeEl = document.getElementById('onlineStatusBadge');
       const codeEl = document.getElementById('displayRoomCode');
       const roleEl = document.getElementById('onlineRoleText');
+      const manualBox = document.getElementById('manualCopyBox');
 
       if (!state.onlineRoomId) {
         lobbyEl.classList.remove('hidden');
         activeEl.classList.add('hidden');
+        if (manualBox) manualBox.classList.add('hidden');
         badgeEl.textContent = 'Chưa vào phòng';
         badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200';
         return;
@@ -2415,18 +2507,27 @@
 
       if (state.onlinePlayerRole === BLUE) {
         roleEl.textContent = 'Chủ phòng (Xanh Chàm)';
-        roleEl.className = 'text-sky-300 font-semibold';
+        roleEl.className = 'text-sky-300 font-semibold text-right';
       } else {
         roleEl.textContent = 'Khách mời (Đỏ Son)';
-        roleEl.className = 'text-rose-300 font-semibold';
+        roleEl.className = 'text-rose-300 font-semibold text-right';
       }
 
+      const btnDone = document.getElementById('btnDoneSettings');
       if (state.peerGuestConnected && state.peerConn && state.peerConn.open) {
         badgeEl.textContent = 'Đã kết nối 2 người';
         badgeEl.className = 'px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200';
+        if (btnDone) {
+          btnDone.classList.add('btn-return-ready');
+          btnDone.textContent = '✨ Quay lại bàn cờ ngay';
+        }
       } else {
         badgeEl.textContent = state.onlinePlayerRole === BLUE ? 'Đang chờ bạn vào...' : 'Đang kết nối phòng...';
         badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200';
+        if (btnDone) {
+          btnDone.classList.remove('btn-return-ready');
+          btnDone.textContent = 'Quay lại bàn cờ';
+        }
       }
     }
 
@@ -2469,8 +2570,73 @@
       }
     }
 
+    function renderChatMessages() {
+      const listEl = document.getElementById('chatMessagesList');
+      if (!listEl) return;
+      if (!state.chatMessages || state.chatMessages.length === 0) {
+        listEl.innerHTML = '<div class="text-[11px] text-amber-200/60 italic">Nhắn tin trò chuyện trực tiếp với đối thủ trong phòng.</div>';
+        return;
+      }
+      listEl.innerHTML = state.chatMessages
+        .map((m) => {
+          const senderColor = m.senderRole === BLUE ? 'text-sky-300' : 'text-rose-300';
+          const senderLabel = m.isSelf ? 'Bạn' : (m.senderRole === BLUE ? 'Xanh' : 'Đỏ');
+          const safeText = String(m.text || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          return `<div class="text-[11px] leading-snug"><span class="${senderColor} font-bold">${senderLabel}:</span> <span class="text-amber-100">${safeText}</span></div>`;
+        })
+        .join('');
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function sendChatMessage() {
+      const inputEl = document.getElementById('chatInput');
+      if (!inputEl) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const msgObj = {
+        senderRole: state.onlinePlayerRole || BLUE,
+        text,
+        ts: Date.now()
+      };
+
+      state.chatMessages.push({ ...msgObj, isSelf: true });
+      inputEl.value = '';
+      renderChatMessages();
+
+      if (state.peerConn && state.peerConn.open) {
+        try {
+          state.peerConn.send({ type: 'CHAT_MSG', payload: msgObj });
+        } catch (err) {
+          console.warn('Lỗi gửi tin nhắn chat:', err);
+        }
+      }
+    }
+
     function applyRemoteSyncData(data) {
-      if (!data || data.type !== 'SYNC_STATE') return;
+      if (!data) return;
+      if (data.type === 'PING') return;
+      if (data.type === 'CHAT_MSG' && data.payload && typeof data.payload.text === 'string') {
+        state.chatMessages.push({
+          senderRole: data.payload.senderRole === BLUE ? BLUE : RED,
+          text: data.payload.text.slice(0, 200),
+          ts: data.payload.ts || Date.now(),
+          isSelf: false
+        });
+        renderChatMessages();
+        SoundFX.playSelect();
+        return;
+      }
+      if (data.type === 'HELLO_GUEST') {
+        if (state.onlinePlayerRole === BLUE && state.peerConn && state.peerConn.open) {
+          state.peerConn.send(buildSyncPayload());
+        }
+        return;
+      }
+      if (data.type !== 'SYNC_STATE') return;
 
       if (Array.isArray(data.boardFlat) && data.boardFlat.length === 25) {
         const nextBoard = [];
@@ -2554,31 +2720,59 @@
       renderBoard();
     }
 
+    function startPeerKeepAlive() {
+      if (peerKeepAliveTimer) clearInterval(peerKeepAliveTimer);
+      peerKeepAliveTimer = setInterval(() => {
+        if (state.peerConn && state.peerConn.open) {
+          try { state.peerConn.send({ type: 'PING', t: Date.now() }); } catch (_) {}
+        }
+      }, 8000);
+    }
+
     function bindPeerConnectionEvents(conn, isHost) {
       state.peerConn = conn;
 
-      conn.on('open', () => {
+      const handleConnReady = () => {
+        if (peerConnectTimeout) {
+          clearTimeout(peerConnectTimeout);
+          peerConnectTimeout = null;
+        }
+        if (state.peerGuestConnected) return;
         state.peerGuestConnected = true;
         updateOnlineRoomUI();
+        startPeerKeepAlive();
         SoundFX.playSelect();
 
         if (isHost) {
-          // Chủ phòng gửi ngay trạng thái bàn cờ hiện tại cho khách mời
           conn.send(buildSyncPayload());
           setOnlineFeedback('Bạn chơi đã vào phòng! Đang đấu trực tiếp.');
           setStatusNotice(state.turn === BLUE ? 'Bạn chơi đã vào! Lượt của bạn (Xanh Chàm).' : 'Bạn chơi đã vào! Đang chờ Đỏ Son...');
         } else {
+          conn.send({ type: 'HELLO_GUEST' });
           setOnlineFeedback(`Đã kết nối vào phòng ${state.onlineRoomId} (vai Đỏ Son).`);
           setStatusNotice('Đã kết nối! Đang chờ chủ phòng (Xanh Chàm) đi trước...');
         }
         renderBoard();
-      });
+      };
+
+      if (conn.open) {
+        handleConnReady();
+      } else {
+        conn.on('open', handleConnReady);
+      }
 
       conn.on('data', (data) => {
+        if (!state.peerGuestConnected) {
+          handleConnReady();
+        }
         applyRemoteSyncData(data);
       });
 
       conn.on('close', () => {
+        if (peerKeepAliveTimer) {
+          clearInterval(peerKeepAliveTimer);
+          peerKeepAliveTimer = null;
+        }
         state.peerGuestConnected = false;
         state.peerConn = null;
         updateOnlineRoomUI();
@@ -2589,11 +2783,19 @@
 
       conn.on('error', (err) => {
         console.warn('Lỗi kênh dữ liệu P2P:', err);
-        setOnlineFeedback('Kết nối với đối thủ bị gián đoạn.');
+        setOnlineFeedback('Kết nối với đối thủ bị gián đoạn. Hãy thử vào lại phòng.');
       });
     }
 
     function cleanupPeerObjects() {
+      if (peerKeepAliveTimer) {
+        clearInterval(peerKeepAliveTimer);
+        peerKeepAliveTimer = null;
+      }
+      if (peerConnectTimeout) {
+        clearTimeout(peerConnectTimeout);
+        peerConnectTimeout = null;
+      }
       if (state.peerConn) {
         try { state.peerConn.close(); } catch (_) {}
         state.peerConn = null;
@@ -2621,17 +2823,21 @@
       state.enforceMoRule = document.getElementById('toggleMoRule').checked;
       startNewGame(true);
 
+      state.chatMessages = [];
+      renderChatMessages();
+      state.chatMessages = [];
+      renderChatMessages();
       state.onlineRoomId = code;
       state.onlinePlayerRole = BLUE;
       updateOnlineRoomUI();
       setOnlineFeedback('Đang khởi tạo phòng trực tuyến...');
 
-      const peer = new window.Peer(PEER_ID_PREFIX + code, { debug: 0 });
+      const peer = new window.Peer(PEER_ID_PREFIX + code, PEER_ICE_CONFIG);
       state.peerInstance = peer;
 
       peer.on('open', () => {
         updateOnlineRoomUI();
-        setOnlineFeedback('Đã tạo phòng! Nhấn "Sao chép link mời" để gửi cho bạn chơi.');
+        setOnlineFeedback('Đã tạo phòng! Nhấn "Chép mã" hoặc "Sao chép link mời" để gửi cho bạn chơi.');
         setStatusNotice(`Phòng ${code}: Đang chờ bạn chơi vào...`);
       });
 
@@ -2641,6 +2847,12 @@
           return;
         }
         bindPeerConnectionEvents(conn, true);
+      });
+
+      peer.on('disconnected', () => {
+        if (state.peerInstance && !state.peerInstance.destroyed) {
+          try { state.peerInstance.reconnect(); } catch (_) {}
+        }
       });
 
       peer.on('error', (err) => {
@@ -2654,12 +2866,24 @@
         state.onlinePlayerRole = null;
         cleanupPeerObjects();
         updateOnlineRoomUI();
-        setOnlineFeedback('Không thể mở phòng lúc này. Vui lòng thử lại.');
+        setOnlineFeedback('Không thể mở phòng lúc này. Vui lòng kiểm tra mạng và thử lại.');
       });
     }
 
     async function joinOnlineRoom(rawCode) {
-      const code = (rawCode || '').trim().toUpperCase();
+      // Hỗ trợ cả người dùng dán nguyên link mời hoặc chỉ nhập mã 6 ký tự
+      let extracted = (rawCode || '').trim();
+      if (extracted.includes('room=')) {
+        try {
+          const parsedUrl = new URL(extracted);
+          extracted = parsedUrl.searchParams.get('room') || extracted;
+        } catch (_) {
+          const m = extracted.match(/[?&]room=([A-Za-z0-9]+)/i);
+          if (m) extracted = m[1];
+        }
+      }
+      const code = extracted.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+
       if (!code) {
         setOnlineFeedback('Vui lòng nhập mã phòng.');
         return;
@@ -2675,11 +2899,20 @@
       updateOnlineRoomUI();
       setOnlineFeedback(`Đang tìm và kết nối tới phòng ${code}...`);
 
-      const peer = new window.Peer({ debug: 0 });
+      const peer = new window.Peer(PEER_ICE_CONFIG);
       state.peerInstance = peer;
 
+      peerConnectTimeout = setTimeout(() => {
+        if (!state.peerGuestConnected && state.onlineRoomId === code) {
+          setOnlineFeedback(`Kết nối tới phòng ${code} quá thời gian chờ. Hãy bảo chủ phòng giữ màn hình mở và nhấn Vào phòng lại.`);
+        }
+      }, 14000);
+
       peer.on('open', () => {
-        const conn = peer.connect(PEER_ID_PREFIX + code, { reliable: true });
+        const conn = peer.connect(PEER_ID_PREFIX + code, {
+          reliable: true,
+          serialization: 'json'
+        });
         bindPeerConnectionEvents(conn, false);
       });
 
@@ -2692,7 +2925,7 @@
         updateOnlineRoomUI();
         setOnlineFeedback(
           isNotFound
-            ? `Không tìm thấy phòng "${code}" hoặc chủ phòng chưa mở trang.`
+            ? `Không tìm thấy phòng "${code}". Chủ phòng cần mở trang và tạo phòng trước.`
             : 'Không thể kết nối tới phòng. Kiểm tra mã phòng và thử lại.'
         );
       });
@@ -2709,32 +2942,67 @@
 
     function buildInviteUrl(roomCode) {
       const url = new URL(window.location.href);
+      url.search = '';
+      url.hash = '';
       url.searchParams.set('room', roomCode);
       return url.toString();
     }
 
+    async function copyTextSafely(textToCopy, successMsg) {
+      const manualBox = document.getElementById('manualCopyBox');
+      const manualInput = document.getElementById('manualCopyInput');
+
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          copied = true;
+        } catch (_) {}
+      }
+
+      if (!copied) {
+        const tempInput = document.createElement('input');
+        tempInput.value = textToCopy;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.top = '0';
+        tempInput.style.left = '0';
+        tempInput.style.opacity = '0.01';
+        document.body.appendChild(tempInput);
+        tempInput.focus();
+        tempInput.select();
+        tempInput.setSelectionRange(0, textToCopy.length);
+        try {
+          copied = document.execCommand('copy');
+        } catch (_) {}
+        document.body.removeChild(tempInput);
+      }
+
+      if (copied) {
+        setOnlineFeedback(successMsg);
+        if (manualBox) manualBox.classList.add('hidden');
+      } else {
+        setOnlineFeedback('Chạm giữ vào ô bên dưới để sao chép thủ công:');
+        if (manualBox && manualInput) {
+          manualInput.value = textToCopy;
+          manualBox.classList.remove('hidden');
+          manualInput.focus();
+          manualInput.select();
+        }
+      }
+    }
+
+    function copyRoomCodeToClipboard() {
+      if (!state.onlineRoomId) return;
+      SoundFX.playSelect();
+      copyTextSafely(state.onlineRoomId, `Đã sao chép mã phòng: ${state.onlineRoomId}`);
+    }
+
     function copyInviteLinkToClipboard() {
       if (!state.onlineRoomId) return;
+      SoundFX.playSelect();
       const inviteUrl = buildInviteUrl(state.onlineRoomId);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(inviteUrl).then(() => {
-          setOnlineFeedback('Đã sao chép đường dẫn mời vào bộ nhớ tạm.');
-        }).catch(() => {
-          setOnlineFeedback(`Link mời: ${inviteUrl}`);
-        });
-        return;
-      }
-      const tempInput = document.createElement('input');
-      tempInput.value = inviteUrl;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        setOnlineFeedback('Đã sao chép đường dẫn mời vào bộ nhớ tạm.');
-      } catch (_) {
-        setOnlineFeedback(`Link mời: ${inviteUrl}`);
-      }
-      document.body.removeChild(tempInput);
+      copyTextSafely(inviteUrl, 'Đã sao chép đường dẫn mời vào bộ nhớ tạm.');
     }
 
     /**
@@ -2963,6 +3231,11 @@
         document.getElementById('selectGameMode').value = 'online';
         state.gameMode = 'online';
         startNewGame(true);
+        const sModal = document.getElementById('settingsModal');
+        if (sModal) {
+          sModal.classList.remove('hidden');
+          sModal.classList.add('flex');
+        }
         await joinOnlineRoom(inviteRoomCode);
       } else {
         startNewGame(true);
@@ -2977,6 +3250,11 @@
       const closeSettings = () => {
         settingsModal.classList.add('hidden');
         settingsModal.classList.remove('flex');
+        const btnDone = document.getElementById('btnDoneSettings');
+        if (btnDone) {
+          btnDone.classList.remove('btn-return-ready');
+          btnDone.textContent = 'Quay lại bàn cờ';
+        }
       };
       document.getElementById('btnSettings').addEventListener('click', () => {
         SoundFX.playSelect();
@@ -3080,8 +3358,16 @@
           joinOnlineRoom(e.target.value);
         }
       });
+      document.getElementById('btnCopyRoomCode').addEventListener('click', copyRoomCodeToClipboard);
       document.getElementById('btnCopyInviteLink').addEventListener('click', copyInviteLinkToClipboard);
       document.getElementById('btnLeaveOnlineRoom').addEventListener('click', leaveOnlineRoom);
+      document.getElementById('btnSendChat').addEventListener('click', sendChatMessage);
+      document.getElementById('chatInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendChatMessage();
+        }
+      });
 
       document.getElementById('selectFormation').addEventListener('change', (e) => {
         state.formation = e.target.value;
