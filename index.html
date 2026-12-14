@@ -851,7 +851,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v27 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v28 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -997,6 +997,38 @@
     const BOARD_MIN = 46;
     const BOARD_STEP = 102;
     const COLS = ['A', 'B', 'C', 'D', 'E'];
+
+        function shouldRotateOnlineBoard() {
+      return state.gameMode === 'online' && Boolean(state.onlineRoomId) && state.onlinePlayerRole === RED;
+    }
+
+    function toViewCoord(r, c) {
+      if (shouldRotateOnlineBoard()) {
+        return [4 - r, 4 - c];
+      }
+      return [r, c];
+    }
+
+    function toBoardCoord(vr, vc) {
+      if (shouldRotateOnlineBoard()) {
+        return [4 - vr, 4 - vc];
+      }
+      return [vr, vc];
+    }
+
+    function getVisualPieceColor(logicColor) {
+      if (state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole) {
+        return logicColor === state.onlinePlayerRole ? BLUE : RED;
+      }
+      return logicColor;
+    }
+
+    function getSideDisplayName(logicColor) {
+      if (state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole) {
+        return logicColor === state.onlinePlayerRole ? 'Xanh (Bạn)' : 'Đỏ (Đối thủ)';
+      }
+      return logicColor === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
+    }
 
     function coordToPos(r, c) {
       return {
@@ -1259,7 +1291,10 @@
           hitTarget.setAttribute('r', '23');
           hitTarget.setAttribute('fill', 'transparent');
           hitTarget.style.cursor = 'pointer';
-          hitTarget.addEventListener('click', () => handleCellClick(r, c));
+          hitTarget.addEventListener('click', () => {
+            const [br, bc] = toBoardCoord(r, c);
+            handleCellClick(br, bc);
+          });
           nodesLayer.appendChild(hitTarget);
         }
       }
@@ -1560,13 +1595,16 @@
       // tuyệt đối KHÔNG đánh dấu các quân cờ có thể nhảy vào ăn gánh đó.
       if (hasActiveOpenedGanh && moOverlayLayer) {
         const { gapR, gapC, byPlayer } = state.activeMoInvite;
-        const gapPos = coordToPos(gapR, gapC);
+        const [vGapR, vGapC] = toViewCoord(gapR, gapC);
+        const gapPos = coordToPos(vGapR, vGapC);
         const flankedPairs = getFlankedPairsAtGap(state.board, byPlayer, gapR, gapC);
 
         // Vẽ trục nối 2 quân đang mở gánh qua khe trống ở giữa
         flankedPairs.forEach(([[r1, c1], [r2, c2]]) => {
-          const p1 = coordToPos(r1, c1);
-          const p2 = coordToPos(r2, c2);
+          const [vr1, vc1] = toViewCoord(r1, c1);
+          const [vr2, vc2] = toViewCoord(r2, c2);
+          const p1 = coordToPos(vr1, vc1);
+          const p2 = coordToPos(vr2, vc2);
 
           const axisGlow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
           axisGlow.setAttribute('x1', p1.x);
@@ -1627,7 +1665,8 @@
 
         highlightSourceSet.forEach((key) => {
           const [fr, fc] = key.split(',').map(Number);
-          const pos = coordToPos(fr, fc);
+          const [vfr, vfc] = toViewCoord(fr, fc);
+          const pos = coordToPos(vfr, vfc);
           const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           ring.setAttribute('cx', pos.x);
           ring.setAttribute('cy', pos.y);
@@ -1641,8 +1680,10 @@
         });
 
         highlightTargetsForSelected.forEach((m) => {
-          const fromPos = coordToPos(m.fr, m.fc);
-          const toPos = coordToPos(m.tr, m.tc);
+          const [vfr, vfc] = toViewCoord(m.fr, m.fc);
+          const [vtr, vtc] = toViewCoord(m.tr, m.tc);
+          const fromPos = coordToPos(vfr, vfc);
+          const toPos = coordToPos(vtr, vtc);
 
           const arrowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
           arrowLine.setAttribute('x1', fromPos.x);
@@ -1676,7 +1717,9 @@
           const val = state.board[r][c];
           if (val === EMPTY) continue;
 
-          const pos = coordToPos(r, c);
+          const visualColor = getVisualPieceColor(val);
+          const [vr, vc] = toViewCoord(r, c);
+          const pos = coordToPos(vr, vc);
           const isSelected = state.selected && state.selected[0] === r && state.selected[1] === c;
           const isCapturedAnim = state.recentCaptures.has(`${r},${c}`);
           const isJustMoved = moveAnim && moveAnim.tr === r && moveAnim.tc === c;
@@ -1696,8 +1739,8 @@
 
           const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           circle.setAttribute('r', '23.5');
-          circle.setAttribute('fill', val === BLUE ? 'url(#gradBluePiece)' : 'url(#gradRedPiece)');
-          circle.setAttribute('stroke', isSelected ? '#fde68a' : (val === BLUE ? '#93c5fd' : '#fca5a5'));
+          circle.setAttribute('fill', visualColor === BLUE ? 'url(#gradBluePiece)' : 'url(#gradRedPiece)');
+          circle.setAttribute('stroke', isSelected ? '#fde68a' : (visualColor === BLUE ? '#93c5fd' : '#fca5a5'));
           circle.setAttribute('stroke-width', isSelected ? '3.5' : '2');
           inner.appendChild(circle);
 
@@ -1705,14 +1748,15 @@
           const innerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           innerRing.setAttribute('r', '15');
           innerRing.setAttribute('fill', 'none');
-          innerRing.setAttribute('stroke', val === BLUE ? 'rgba(219,234,254,0.35)' : 'rgba(254,226,226,0.35)');
+          innerRing.setAttribute('stroke', visualColor === BLUE ? 'rgba(219,234,254,0.35)' : 'rgba(254,226,226,0.35)');
           innerRing.setAttribute('stroke-width', '1.25');
           inner.appendChild(innerRing);
 
           g.appendChild(inner);
 
           if (isJustMoved) {
-            const fromPos = coordToPos(moveAnim.fr, moveAnim.fc);
+            const [vfr, vfc] = toViewCoord(moveAnim.fr, moveAnim.fc);
+            const fromPos = coordToPos(vfr, vfc);
             g.style.transform = `translate(${fromPos.x}px, ${fromPos.y}px)`;
             requestAnimationFrame(() => {
               requestAnimationFrame(() => {
@@ -1768,20 +1812,25 @@
         const isForcedResponse = state.forcedGanhMoves.length > 0;
         const isSelectingMo = state.isMoSelecting;
 
-        if (state.turn === BLUE) {
+        const visualTurn = getVisualPieceColor(state.turn);
+        const turnSideLabel = (state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole)
+          ? (state.turn === state.onlinePlayerRole ? 'Xanh (Bạn)' : 'Đỏ (Đối thủ)')
+          : (state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son');
+
+        if (visualTurn === BLUE) {
           pillBlue.classList.add('border-2', 'border-sky-400/80');
           pillBlue.classList.remove('border', 'border-amber-500/25');
           pillRed.classList.remove('border-2', 'border-rose-400/80');
           pillRed.classList.add('border', 'border-amber-500/25');
           turnDot.className = isForcedResponse ? 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping' : 'w-2.5 h-2.5 rounded-full bg-sky-400';
-          turnText.textContent = isForcedResponse ? '⚡ Bị Mở: Xanh' : 'Lượt Xanh Chàm';
+          turnText.textContent = isForcedResponse ? `⚡ Bị Mở: ${turnSideLabel}` : `Lượt ${turnSideLabel}`;
         } else {
           pillRed.classList.add('border-2', 'border-rose-400/80');
           pillRed.classList.remove('border', 'border-amber-500/25');
           pillBlue.classList.remove('border-2', 'border-sky-400/80');
           pillBlue.classList.add('border', 'border-amber-500/25');
           turnDot.className = isForcedResponse ? 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping' : 'w-2.5 h-2.5 rounded-full bg-rose-400';
-          turnText.textContent = isForcedResponse ? '⚡ Bị Mở: Đỏ' : 'Lượt Đỏ Son';
+          turnText.textContent = isForcedResponse ? `⚡ Bị Mở: ${turnSideLabel}` : `Lượt ${turnSideLabel}`;
         }
 
         // Cập nhật trạng thái nút "Mở" (tùy chọn của người chơi trong lượt)
@@ -1805,7 +1854,7 @@
 
         if (moBanner && moAlertText) {
           if (isForcedResponse) {
-            const sideName = state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son';
+            const sideName = getSideDisplayName(state.turn);
             moAlertText.textContent = `ĐỐI PHƯƠNG MỞ! ${sideName} bắt buộc ăn gánh`;
             moBanner.className = 'mo-banner-active absolute top-1 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/30 border border-amber-200 flex items-center gap-2 z-20 whitespace-nowrap';
             if (footerBar) footerBar.classList.add('border-amber-400', 'ring-1', 'ring-amber-400/60');
@@ -1879,7 +1928,8 @@
           .reverse()
           .map((item, idx) => {
             const moveNum = state.moveLogs.length - idx;
-            const sideLabel = item.player === BLUE
+            const itemVisual = getVisualPieceColor(item.player);
+            const sideLabel = itemVisual === BLUE
               ? '<span class="text-sky-300 font-semibold">Xanh</span>'
               : '<span class="text-rose-300 font-semibold">Đỏ</span>';
             const capText = item.capturedCount > 0
@@ -2660,11 +2710,11 @@
       codeEl.textContent = state.onlineRoomId;
 
       if (state.onlinePlayerRole === BLUE) {
-        roleEl.textContent = 'Chủ phòng (Xanh Chàm)';
+        roleEl.textContent = 'Chủ phòng • Bạn: Xanh';
         roleEl.className = 'text-sky-300 font-semibold text-right';
       } else {
-        roleEl.textContent = 'Khách mời (Đỏ Son)';
-        roleEl.className = 'text-rose-300 font-semibold text-right';
+        roleEl.textContent = 'Khách mời • Bạn: Xanh';
+        roleEl.className = 'text-sky-300 font-semibold text-right';
       }
 
       const btnDone = document.getElementById('btnDoneSettings');
@@ -2784,8 +2834,8 @@
       }
       listEl.innerHTML = state.chatMessages
         .map((m) => {
-          const senderColor = m.senderRole === BLUE ? 'text-sky-300' : 'text-rose-300';
-          const senderLabel = m.isSelf ? 'Bạn' : (m.senderRole === BLUE ? 'Xanh' : 'Đỏ');
+          const senderColor = m.isSelf ? 'text-sky-300' : 'text-rose-300';
+          const senderLabel = m.isSelf ? 'Bạn (Xanh)' : 'Đối thủ (Đỏ)';
           const safeText = String(m.text || '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
@@ -2817,6 +2867,7 @@
 
       const msgObj = {
         senderRole: state.onlinePlayerRole || BLUE,
+        isSelf: false,
         text,
         ts: Date.now()
       };
@@ -2850,7 +2901,7 @@
           updateOnlineRoomUI();
           SoundFX.playSelect();
           setOnlineFeedback('Bạn chơi đã vào phòng! Đang đấu trực tiếp.');
-          setStatusNotice(state.turn === BLUE ? 'Bạn chơi đã vào! Lượt của bạn (Xanh Chàm).' : 'Bạn chơi đã vào! Đang chờ Đỏ Son...');
+          setStatusNotice(state.turn === state.onlinePlayerRole ? 'Bạn chơi đã vào! Lượt của bạn (Xanh).' : 'Bạn chơi đã vào! Đang chờ đối thủ (Đỏ)...');
           renderBoard();
         }
         if (state.onlinePlayerRole === BLUE && state.onlineRoomId) {
@@ -2864,7 +2915,7 @@
         state.peerGuestConnected = true;
         updateOnlineRoomUI();
         SoundFX.playSelect();
-        setOnlineFeedback(`Đã kết nối vào phòng ${state.onlineRoomId} (vai Đỏ Son).`);
+        setOnlineFeedback(`Đã kết nối vào phòng ${state.onlineRoomId} • Bạn là Xanh, đối thủ là Đỏ.`);
       }
 
       if (Array.isArray(data.boardFlat) && data.boardFlat.length === 25) {
