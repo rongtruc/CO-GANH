@@ -507,6 +507,25 @@
       animation: readyReturnPulse 1.35s ease-in-out infinite;
     }
 
+    @keyframes noticeMarquee {
+      0%, 18% {
+        transform: translateX(0%);
+      }
+      85%, 100% {
+        transform: translateX(calc(-100% + var(--notice-viewport-w, 100%)));
+      }
+    }
+
+    .status-marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .status-marquee-track.is-scrolling {
+      animation: noticeMarquee var(--marquee-duration, 6s) linear infinite alternate;
+    }
+
     /* Thẻ bảng điều khiển giấy dó cổ điển */
     .parchment-panel {
       background: linear-gradient(180deg, rgba(64, 41, 22, 0.98) 0%, rgba(42, 25, 13, 0.99) 100%);
@@ -668,21 +687,25 @@
 
   <!-- THANH TRẠNG THÁI, NÚT THAO TÁC "MỞ" & Ô CHAT TRỰC TIẾP TRÊN MÀN HÌNH CHÍNH -->
   <footer class="w-full max-w-2xl shrink-0 space-y-1.5">
-    <div class="px-3 py-2 rounded-2xl parchment-panel flex items-center justify-between gap-2 text-xs sm:text-sm">
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="turnDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-        <span id="turnText" class="font-bold text-amber-200">Lượt Xanh Chàm</span>
+    <div class="px-3 py-2 rounded-2xl parchment-panel flex flex-col gap-1 text-xs sm:text-sm">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="turnDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+          <span id="turnText" class="font-bold text-amber-200">Lượt Xanh Chàm</span>
+        </div>
+        <button id="btnToggleMoAction" type="button" title="Mở gánh mời đối thủ ăn" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition">
+          <span>👐</span>
+          <span id="btnMoActionLabel">Mở</span>
+        </button>
       </div>
-      <span id="statusNotice" class="text-amber-100/80 truncate flex-1 text-center sm:text-right">Xanh Chàm đi trước.</span>
-      <button id="btnToggleMoAction" type="button" title="Mở gánh mời đối thủ ăn" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition">
-        <span>👐</span>
-        <span id="btnMoActionLabel">Mở</span>
-      </button>
+      <div id="statusNoticeViewport" class="w-full overflow-hidden text-amber-100/85 text-xs">
+        <span id="statusNotice" class="status-marquee-track">Xanh Chàm đi trước.</span>
+      </div>
     </div>
 
     <!-- Ô chat trực tiếp trong phòng Online -->
     <div id="mainChatBox" class="hidden px-3 py-2 rounded-2xl parchment-panel space-y-1.5 text-xs">
-      <div id="chatMessagesList" class="max-h-20 overflow-y-auto space-y-1 pr-1 selectable-text">
+      <div id="chatMessagesList" class="h-20 sm:h-24 overflow-y-auto space-y-1 pr-1.5 selectable-text" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
         <div class="text-[11px] text-amber-200/60 italic">Nhắn tin trò chuyện trực tiếp với đối thủ trong phòng.</div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -819,7 +842,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v17 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v20 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -1850,10 +1873,39 @@
       }
     }
 
+    function updateStatusNoticeMarquee() {
+      const el = document.getElementById('statusNotice');
+      const viewport = document.getElementById('statusNoticeViewport');
+      if (!el || !viewport) return;
+
+      el.classList.remove('is-scrolling');
+      el.style.removeProperty('--marquee-duration');
+      el.style.removeProperty('--notice-viewport-w');
+
+      requestAnimationFrame(() => {
+        const viewW = viewport.clientWidth;
+        const textW = el.scrollWidth;
+        if (textW > viewW + 4 && viewW > 0) {
+          const overflowPx = textW - viewW;
+          const durationSec = Math.min(12, Math.max(4.5, overflowPx / 28 + 3));
+          el.style.setProperty('--notice-viewport-w', `${viewW}px`);
+          el.style.setProperty('--marquee-duration', `${durationSec.toFixed(1)}s`);
+          el.classList.add('is-scrolling');
+        }
+      });
+    }
+
     function setStatusNotice(msg) {
       const el = document.getElementById('statusNotice');
-      if (el) el.textContent = msg;
+      if (el) {
+        el.textContent = msg;
+        updateStatusNoticeMarquee();
+      }
     }
+
+    window.addEventListener('resize', () => {
+      updateStatusNoticeMarquee();
+    });
 
     function checkGameEnd() {
       let blueCount = 0;
@@ -2570,9 +2622,19 @@
       }
     }
 
-    function renderChatMessages() {
+    function renderChatMessages(forceScrollBottom = false) {
       const listEl = document.getElementById('chatMessagesList');
       if (!listEl) return;
+
+      const prevScrollHeight = listEl.scrollHeight;
+      const prevScrollTop = listEl.scrollTop;
+      const prevClientHeight = listEl.clientHeight;
+      const isNearBottom = (prevScrollHeight - (prevScrollTop + prevClientHeight)) <= 28;
+      const lastMsg = state.chatMessages && state.chatMessages.length > 0
+        ? state.chatMessages[state.chatMessages.length - 1]
+        : null;
+      const shouldAutoScroll = forceScrollBottom || isNearBottom || (lastMsg && lastMsg.isSelf);
+
       if (!state.chatMessages || state.chatMessages.length === 0) {
         listEl.innerHTML = '<div class="text-[11px] text-amber-200/60 italic">Nhắn tin trò chuyện trực tiếp với đối thủ trong phòng.</div>';
         return;
@@ -2588,7 +2650,15 @@
           return `<div class="text-[11px] leading-snug"><span class="${senderColor} font-bold">${senderLabel}:</span> <span class="text-amber-100">${safeText}</span></div>`;
         })
         .join('');
-      listEl.scrollTop = listEl.scrollHeight;
+
+      requestAnimationFrame(() => {
+        if (shouldAutoScroll) {
+          listEl.scrollTop = listEl.scrollHeight;
+        } else {
+          // Giữ nguyên vị trí tin nhắn cũ khi người dùng đang cuộn lên đọc
+          listEl.scrollTop = prevScrollTop;
+        }
+      });
     }
 
     function sendChatMessage() {
@@ -2605,7 +2675,7 @@
 
       state.chatMessages.push({ ...msgObj, isSelf: true });
       inputEl.value = '';
-      renderChatMessages();
+      renderChatMessages(true);
 
       if (state.peerConn && state.peerConn.open) {
         try {
