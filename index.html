@@ -852,21 +852,33 @@
     }
 
     body.oaq-auto-landscape .oaq-board-stage {
-      width: min(68vw, 480px) !important;
-      height: calc(100% - 76px) !important;
-      max-height: 360px !important;
-      padding: 0.35rem !important;
-      gap: 0.25rem !important;
+      flex-direction: row !important;
+      align-items: stretch !important;
+      width: min(96%, 680px) !important;
+      height: calc(100% - 14px) !important;
+      max-height: 250px !important;
+      padding: 0.45rem !important;
+      gap: 0.4rem !important;
     }
 
     body.oaq-auto-landscape.has-chat-panel .oaq-board-stage {
-      width: min(50vw, 390px) !important;
-      height: calc(100% - 76px) !important;
+      width: min(92%, 620px) !important;
+      height: calc(100% - 14px) !important;
+      max-height: 220px !important;
+    }
+
+    body.oaq-auto-landscape .oaq-middle-grid {
+      grid-template-columns: repeat(5, 1fr) !important;
+      grid-template-rows: 1fr 1fr !important;
+      gap: 0.35rem !important;
     }
 
     body.oaq-auto-landscape .oaq-pit.oaq-quan {
-      min-height: 36px !important;
-      height: 15% !important;
+      width: 15.5% !important;
+      min-width: 68px !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      border-radius: 2rem !important;
     }
 
     body.oaq-auto-landscape .pebble-quan {
@@ -1108,10 +1120,10 @@
     <div id="oaqBoardWrapper" class="hidden flex-col items-center justify-center w-full h-full">
       <div id="oaqDirBar" class="hidden oaq-dir-bar">
         <button id="btnOaqDirUp" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg border border-sky-200 transition">
-          ↑ Rải lên
+          ← Rải trái
         </button>
         <button id="btnOaqDirDown" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg border border-amber-200 transition">
-          ↓ Rải xuống
+          Rải phải →
         </button>
         <button id="btnOaqCancelSelect" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold text-xs border border-amber-500/30 transition">
           Hủy
@@ -1197,7 +1209,7 @@
             </select>
           </div>
 
-          <div>
+          <div id="coGanhFormationField">
             <label for="selectFormation" class="block text-xs font-semibold text-amber-200/80 mb-1">Thế xếp 8 quân đầu</label>
             <select id="selectFormation" class="w-full rounded-xl bg-stone-900/90 border border-amber-500/30 px-3 py-2 text-xs sm:text-sm text-amber-100 focus:outline-none focus:border-amber-400">
               <option value="symmetric" selected>Đối xứng truyền thống (Chuẩn)</option>
@@ -1207,20 +1219,29 @@
           </div>
         </div>
 
-        <!-- Luật Mở & Âm thanh -->
+        <!-- Thiết lập luật chơi & âm thanh -->
         <div class="space-y-2.5 pt-1 border-t border-amber-500/20">
-          <label class="flex items-center justify-between gap-3 cursor-pointer py-1">
-            <div>
-              <div class="font-medium text-amber-100">Luật "Mở" (Mời ăn gánh)</div>
-              <div class="text-[11px] text-amber-200/65">Khi bấm nút "Mở", đối thủ bắt buộc ăn gánh vừa mở ra</div>
+          <div id="coGanhOnlyRuleSection">
+            <label class="flex items-center justify-between gap-3 cursor-pointer py-1">
+              <div>
+                <div class="font-medium text-amber-100">Luật "Mở" (Mời ăn gánh)</div>
+                <div class="text-[11px] text-amber-200/65">Khi bấm nút "Mở", đối thủ bắt buộc ăn gánh vừa mở ra</div>
+              </div>
+              <input id="toggleMoRule" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+            </label>
+          </div>
+
+          <div id="oaqInfoSection" class="hidden py-1">
+            <div class="font-medium text-amber-200">Luật Ô Ăn Quan</div>
+            <div class="text-[11px] text-amber-100/75 leading-relaxed mt-0.5">
+              Bàn dọc 12 ô (2 Ô Quan = 10 điểm/quan, 10 ô dân). Rải hết quân sang ô kế tiếp: nếu quân cuối rơi vào ô dân có quân thì bốc ô dân kế tiếp để rải tiếp; nếu ô kế tiếp trống thì ăn quân ở ô tiếp theo.
             </div>
-            <input id="toggleMoRule" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
-          </label>
+          </div>
 
           <div class="flex items-center justify-between gap-3 py-1">
             <div>
-              <div class="font-medium text-amber-100">Âm thanh quân cờ</div>
-              <div class="text-[11px] text-amber-200/65">Tiếng chạm gỗ, ăn gánh và chiến thắng</div>
+              <div class="font-medium text-amber-100">Âm thanh trò chơi</div>
+              <div class="text-[11px] text-amber-200/65">Tiếng chạm gỗ, rải sỏi, ăn quân và chiến thắng</div>
             </div>
             <button id="btnSoundToggle" type="button" class="px-3 py-1.5 rounded-xl bg-stone-900 border border-amber-500/30 hover:bg-stone-800 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
               <span id="soundIcon">🔊</span>
@@ -1285,7 +1306,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v32 (Tự Xoay Màn Hình Khi Chơi Ô Ăn Quan)</strong>
+            Phiên bản: <strong class="text-amber-200">v34 (Cài Đặt Theo Ô Ăn Quan & Xác Nhận Đổi Trò Chơi Online)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -1396,6 +1417,30 @@
         </button>
         <button id="btnConfirmSurrender" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 border border-red-200 text-white text-xs sm:text-sm font-extrabold shadow-lg transition">
           Xác nhận đầu hàng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN YÊU CẦU ĐỔI TRÒ CHƠI KHI CHƠI ONLINE -->
+  <div id="switchGameConfirmModal" class="fixed inset-0 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" style="z-index: 75;">
+    <div class="parchment-panel max-w-sm w-full rounded-3xl p-5 sm:p-6 text-center border-2 border-amber-400/60 shadow-2xl space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-3xl">🔄</div>
+      <h2 id="switchGameModalTitle" class="font-serif-vn text-xl font-extrabold text-amber-200">Yêu Cầu Đổi Trò Chơi</h2>
+      <p id="switchGameModalDesc" class="text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+        Đối thủ muốn đổi sang trò chơi khác. Bạn có đồng ý không?
+      </p>
+      <div id="switchGameRequestActions" class="flex items-center gap-3 pt-2">
+        <button id="btnDeclineSwitchGame" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/35 text-amber-200 text-xs sm:text-sm font-bold transition">
+          Từ chối
+        </button>
+        <button id="btnAcceptSwitchGame" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-200 text-white text-xs sm:text-sm font-extrabold shadow-lg transition">
+          Đồng ý đổi
+        </button>
+      </div>
+      <div id="switchGameWaitingActions" class="hidden pt-2">
+        <button id="btnCancelPendingSwitchGame" type="button" class="w-full py-2 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/35 text-amber-200 text-xs sm:text-sm font-bold transition">
+          Hủy yêu cầu
         </button>
       </div>
     </div>
@@ -3185,6 +3230,7 @@
     function buildSyncPayload() {
       return {
         type: 'SYNC_STATE',
+        activeGameType,
         boardFlat: state.board.flat(),
         turn: state.turn,
         formation: state.formation,
@@ -3195,6 +3241,12 @@
         winner: state.winner,
         isDraw: state.isDraw,
         drawReason: state.drawReason,
+        oaqPits: oaqState.pits,
+        oaqTurn: oaqState.turn,
+        oaqScores: oaqState.scores,
+        oaqMoveLogs: oaqState.moveLogs,
+        oaqGameOver: oaqState.gameOver,
+        oaqWinner: oaqState.winner,
         updatedAt: Date.now()
       };
     }
@@ -3323,6 +3375,14 @@
     function applyRemoteSyncData(data) {
       if (!data) return;
       if (data.type === 'PING') return;
+      if (data.type === 'SWITCH_GAME_REQ' && data.targetGameType) {
+        openIncomingSwitchGameModal(data.targetGameType);
+        return;
+      }
+      if (data.type === 'SWITCH_GAME_RES') {
+        handleSwitchGameResponse(Boolean(data.accepted), data.targetGameType);
+        return;
+      }
       if (data.type === 'CHAT_MSG' && data.payload && typeof data.payload.text === 'string') {
         state.chatMessages.push({
           senderRole: data.payload.senderRole === BLUE ? BLUE : RED,
@@ -3402,6 +3462,28 @@
       state.isDraw = Boolean(data.isDraw);
       state.drawReason = data.drawReason || '';
       state.selected = null;
+
+      if (data.activeGameType && data.activeGameType !== activeGameType) {
+        selectActiveGame(data.activeGameType, true);
+      }
+
+      if (data.activeGameType === 'o-an-quan' && Array.isArray(data.oaqPits) && data.oaqPits.length === 12) {
+        oaqState.pits = data.oaqPits.map(p => ({ dan: Number(p.dan) || 0, quan: Number(p.quan) || 0 }));
+        if (data.oaqTurn === BLUE || data.oaqTurn === RED) oaqState.turn = data.oaqTurn;
+        if (data.oaqScores && typeof data.oaqScores === 'object') {
+          oaqState.scores = {
+            [BLUE]: Number(data.oaqScores[BLUE]) || 0,
+            [RED]: Number(data.oaqScores[RED]) || 0
+          };
+        }
+        if (Array.isArray(data.oaqMoveLogs)) oaqState.moveLogs = data.oaqMoveLogs;
+        oaqState.gameOver = Boolean(data.oaqGameOver);
+        oaqState.winner = data.oaqWinner || null;
+        oaqState.selectedPit = null;
+        oaqHideDirBar();
+        oaqRender();
+        return;
+      }
 
       if (!state.gameOver) {
         const modal = document.getElementById('victoryModal');
@@ -4537,14 +4619,26 @@
         `;
       };
 
-      // Hàng dọc 5x2 ở giữa: cột trái (ô của bạn: 11->7), cột phải (ô đối thủ: 1->5)
-      const leftOrder = isFlipped ? [1, 2, 3, 4, 5] : [11, 10, 9, 8, 7];
-      const rightOrder = isFlipped ? [11, 10, 9, 8, 7] : [1, 2, 3, 4, 5];
-
+      const isLandscapeLayout = document.body.classList.contains('oaq-auto-landscape');
       let midHtml = '';
-      for (let r = 0; r < 5; r++) {
-        midHtml += renderPitDiv(leftOrder[r], '', r === 2 ? 'Bạn' : '');
-        midHtml += renderPitDiv(rightOrder[r], '', r === 2 ? 'Đối thủ' : '');
+      if (isLandscapeLayout) {
+        // Bàn ngang theo chiều dài màn hình: hàng trên là Đối thủ, hàng dưới là Bạn
+        const topRow = isFlipped ? [11, 10, 9, 8, 7] : [1, 2, 3, 4, 5];
+        const botRow = isFlipped ? [1, 2, 3, 4, 5] : [11, 10, 9, 8, 7];
+        for (let c = 0; c < 5; c++) {
+          midHtml += renderPitDiv(topRow[c], '', c === 2 ? 'Đối thủ' : '');
+        }
+        for (let c = 0; c < 5; c++) {
+          midHtml += renderPitDiv(botRow[c], '', c === 2 ? 'Bạn' : '');
+        }
+      } else {
+        // Hàng dọc 5x2 ở giữa: cột trái (ô của bạn: 11->7), cột phải (ô đối thủ: 1->5)
+        const leftOrder = isFlipped ? [1, 2, 3, 4, 5] : [11, 10, 9, 8, 7];
+        const rightOrder = isFlipped ? [11, 10, 9, 8, 7] : [1, 2, 3, 4, 5];
+        for (let r = 0; r < 5; r++) {
+          midHtml += renderPitDiv(leftOrder[r], '', r === 2 ? 'Bạn' : '');
+          midHtml += renderPitDiv(rightOrder[r], '', r === 2 ? 'Đối thủ' : '');
+        }
       }
 
       container.innerHTML =
@@ -4609,8 +4703,105 @@
       updateStatusNoticeMarquee();
     }
 
-    function selectActiveGame(gameType) {
+    let pendingSwitchTargetGame = null;
+
+    function syncSettingsUIForGame(gameType) {
+      const formField = document.getElementById('coGanhFormationField');
+      const moSection = document.getElementById('coGanhOnlyRuleSection');
+      const oaqInfo = document.getElementById('oaqInfoSection');
+      const isOAQ = gameType === 'o-an-quan';
+      if (formField) formField.classList.toggle('hidden', isOAQ);
+      if (moSection) moSection.classList.toggle('hidden', isOAQ);
+      if (oaqInfo) oaqInfo.classList.toggle('hidden', !isOAQ);
+    }
+
+    function getGameLabelVN(gameType) {
+      return gameType === 'o-an-quan' ? 'Ô Ăn Quan' : 'Cờ Gánh';
+    }
+
+    function openIncomingSwitchGameModal(targetGameType) {
+      pendingSwitchTargetGame = targetGameType;
+      const modal = document.getElementById('switchGameConfirmModal');
+      const titleEl = document.getElementById('switchGameModalTitle');
+      const descEl = document.getElementById('switchGameModalDesc');
+      const reqActions = document.getElementById('switchGameRequestActions');
+      const waitActions = document.getElementById('switchGameWaitingActions');
+      if (titleEl) titleEl.textContent = 'Đối Thủ Yêu Cầu Đổi Trò Chơi';
+      if (descEl) descEl.textContent = `Đối thủ muốn đổi sang trò ${getGameLabelVN(targetGameType)}. Bạn có đồng ý không?`;
+      if (reqActions) reqActions.classList.remove('hidden');
+      if (waitActions) waitActions.classList.add('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      SoundFX.playMoAlert();
+    }
+
+    function openWaitingSwitchGameModal(targetGameType) {
+      pendingSwitchTargetGame = targetGameType;
+      const modal = document.getElementById('switchGameConfirmModal');
+      const titleEl = document.getElementById('switchGameModalTitle');
+      const descEl = document.getElementById('switchGameModalDesc');
+      const reqActions = document.getElementById('switchGameRequestActions');
+      const waitActions = document.getElementById('switchGameWaitingActions');
+      if (titleEl) titleEl.textContent = 'Đang Chờ Đối Thủ Xác Nhận';
+      if (descEl) descEl.textContent = `Đã gửi yêu cầu đổi sang trò ${getGameLabelVN(targetGameType)}. Đang chờ đối thủ đồng ý...`;
+      if (reqActions) reqActions.classList.add('hidden');
+      if (waitActions) waitActions.classList.remove('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeSwitchGameModal() {
+      const modal = document.getElementById('switchGameConfirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleSwitchGameResponse(accepted, targetGameType) {
+      closeSwitchGameModal();
+      const gameToSwitch = targetGameType || pendingSwitchTargetGame;
+      pendingSwitchTargetGame = null;
+      if (!gameToSwitch) return;
+
+      if (accepted) {
+        setStatusNotice(`Đối thủ đã đồng ý đổi sang ${getGameLabelVN(gameToSwitch)}.`);
+        selectActiveGame(gameToSwitch, true);
+      } else {
+        setStatusNotice(`Đối thủ từ chối đổi sang ${getGameLabelVN(gameToSwitch)}.`);
+        SoundFX.playInvalid();
+      }
+    }
+
+    function requestGameChange(targetGameType, fromLauncher = false) {
+      if (targetGameType === activeGameType && !fromLauncher) {
+        const launcher = document.getElementById('gameLauncherModal');
+        if (launcher) launcher.classList.add('hidden');
+        return;
+      }
+
+      const isPlayingOnlineWithPeer = state.gameMode === 'online' && Boolean(state.onlineRoomId);
+      if (isPlayingOnlineWithPeer) {
+        const launcher = document.getElementById('gameLauncherModal');
+        if (launcher) launcher.classList.add('hidden');
+        openWaitingSwitchGameModal(targetGameType);
+        sendRelayEnvelope({
+          type: 'SWITCH_GAME_REQ',
+          targetGameType
+        });
+        return;
+      }
+
+      selectActiveGame(targetGameType, false);
+    }
+
+    function selectActiveGame(gameType, fromRemoteSync = false) {
       activeGameType = gameType;
+      syncSettingsUIForGame(gameType);
       const launcher = document.getElementById('gameLauncherModal');
       if (launcher) launcher.classList.add('hidden');
 
@@ -4628,7 +4819,7 @@
         if (btnMo) btnMo.classList.add('hidden');
         if (titleEl) titleEl.textContent = 'Ô Ăn Quan';
         applyAutoScreenOrientation('o-an-quan');
-        oaqStartNewGame(true);
+        oaqStartNewGame(fromRemoteSync);
       } else {
         if (oaqWrap) {
           oaqWrap.classList.add('hidden');
@@ -4638,7 +4829,11 @@
         if (btnMo && state.enforceMoRule) btnMo.classList.remove('hidden');
         if (titleEl) titleEl.textContent = 'Cờ Gánh';
         applyAutoScreenOrientation('co-ganh');
-        renderBoard();
+        if (fromRemoteSync) {
+          renderBoard();
+        } else {
+          startNewGame(false);
+        }
       }
     }
 
@@ -4648,8 +4843,43 @@
       const btnSwitch = document.getElementById('btnSwitchGame');
       const launcher = document.getElementById('gameLauncherModal');
 
-      if (btnCG) btnCG.addEventListener('click', () => selectActiveGame('co-ganh'));
-      if (btnOAQ) btnOAQ.addEventListener('click', () => selectActiveGame('o-an-quan'));
+      syncSettingsUIForGame(activeGameType);
+      if (btnCG) btnCG.addEventListener('click', () => requestGameChange('co-ganh', true));
+      if (btnOAQ) btnOAQ.addEventListener('click', () => requestGameChange('o-an-quan', true));
+
+      const btnAcceptSwitch = document.getElementById('btnAcceptSwitchGame');
+      const btnDeclineSwitch = document.getElementById('btnDeclineSwitchGame');
+      const btnCancelPendingSwitch = document.getElementById('btnCancelPendingSwitchGame');
+
+      if (btnAcceptSwitch) {
+        btnAcceptSwitch.addEventListener('click', () => {
+          const target = pendingSwitchTargetGame;
+          pendingSwitchTargetGame = null;
+          closeSwitchGameModal();
+          if (target) {
+            sendRelayEnvelope({ type: 'SWITCH_GAME_RES', accepted: true, targetGameType: target });
+            selectActiveGame(target, true);
+          }
+        });
+      }
+
+      if (btnDeclineSwitch) {
+        btnDeclineSwitch.addEventListener('click', () => {
+          const target = pendingSwitchTargetGame;
+          pendingSwitchTargetGame = null;
+          closeSwitchGameModal();
+          if (target) {
+            sendRelayEnvelope({ type: 'SWITCH_GAME_RES', accepted: false, targetGameType: target });
+          }
+        });
+      }
+
+      if (btnCancelPendingSwitch) {
+        btnCancelPendingSwitch.addEventListener('click', () => {
+          pendingSwitchTargetGame = null;
+          closeSwitchGameModal();
+        });
+      }
       if (btnSwitch && launcher) {
         btnSwitch.addEventListener('click', () => {
           SoundFX.playSelect();
