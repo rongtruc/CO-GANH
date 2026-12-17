@@ -563,6 +563,49 @@
       }
     }
 
+
+    /* Nổi bật thông báo lượt chơi tiếp theo */
+    .turn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 1.125rem;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      transition: all 0.22s ease;
+    }
+    @media (min-width: 640px) {
+      .turn-badge {
+        font-size: 1.25rem;
+        padding: 0.3rem 0.9rem;
+      }
+    }
+    .turn-badge.turn-blue {
+      color: #60a5fa;
+      background-color: rgba(30, 58, 138, 0.45);
+      border-color: rgba(96, 165, 250, 0.75);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.32);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    .turn-badge.turn-red {
+      color: #f87171;
+      background-color: rgba(127, 29, 29, 0.45);
+      border-color: rgba(248, 113, 113, 0.75);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.32);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    .turn-badge.turn-forced {
+      color: #fde047;
+      background-color: rgba(161, 98, 7, 0.45);
+      border-color: rgba(250, 204, 21, 0.85);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.4);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
     /* Thanh cuộn tinh gọn */
     ::-webkit-scrollbar {
       width: 5px;
@@ -695,9 +738,9 @@
   <footer class="w-full max-w-2xl shrink-0 space-y-1.5">
     <div class="px-3 py-2 rounded-2xl parchment-panel flex flex-col gap-1 text-xs sm:text-sm">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="turnDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-          <span id="turnText" class="font-bold text-amber-200">Lượt Xanh Chàm</span>
+        <div id="turnBadge" class="turn-badge turn-blue shrink-0">
+          <span id="turnDot" class="w-3 h-3 rounded-full bg-sky-400 shadow"></span>
+          <span id="turnText">Lượt Xanh Chàm</span>
         </div>
         <button id="btnToggleMoAction" type="button" title="Mở gánh mời đối thủ ăn" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition">
           <span>👐</span>
@@ -851,7 +894,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v28 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v29 (Hỗ trợ Offline)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -1798,6 +1841,7 @@
 
       const pillBlue = document.getElementById('pillPlayerBlue');
       const pillRed = document.getElementById('pillPlayerRed');
+      const turnBadge = document.getElementById('turnBadge');
       const turnDot = document.getElementById('turnDot');
       const turnText = document.getElementById('turnText');
 
@@ -1822,14 +1866,20 @@
           pillBlue.classList.remove('border', 'border-amber-500/25');
           pillRed.classList.remove('border-2', 'border-rose-400/80');
           pillRed.classList.add('border', 'border-amber-500/25');
-          turnDot.className = isForcedResponse ? 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping' : 'w-2.5 h-2.5 rounded-full bg-sky-400';
+          if (turnBadge) {
+            turnBadge.className = isForcedResponse ? 'turn-badge turn-forced shrink-0' : 'turn-badge turn-blue shrink-0';
+          }
+          turnDot.className = isForcedResponse ? 'w-3 h-3 rounded-full bg-amber-400 animate-ping' : 'w-3 h-3 rounded-full bg-sky-400 shadow';
           turnText.textContent = isForcedResponse ? `⚡ Bị Mở: ${turnSideLabel}` : `Lượt ${turnSideLabel}`;
         } else {
           pillRed.classList.add('border-2', 'border-rose-400/80');
           pillRed.classList.remove('border', 'border-amber-500/25');
           pillBlue.classList.remove('border-2', 'border-sky-400/80');
           pillBlue.classList.add('border', 'border-amber-500/25');
-          turnDot.className = isForcedResponse ? 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping' : 'w-2.5 h-2.5 rounded-full bg-rose-400';
+          if (turnBadge) {
+            turnBadge.className = isForcedResponse ? 'turn-badge turn-forced shrink-0' : 'turn-badge turn-red shrink-0';
+          }
+          turnDot.className = isForcedResponse ? 'w-3 h-3 rounded-full bg-amber-400 animate-ping' : 'w-3 h-3 rounded-full bg-rose-400 shadow';
           turnText.textContent = isForcedResponse ? `⚡ Bị Mở: ${turnSideLabel}` : `Lượt ${turnSideLabel}`;
         }
 
