@@ -944,8 +944,11 @@
     body.oaq-auto-landscape #iosInstallModal > div,
     body.oaq-auto-landscape #surrenderConfirmModal > div,
     body.oaq-auto-landscape #victoryModal > div {
-      max-height: 92% !important;
-      max-width: min(90vw, 520px) !important;
+      transform: rotate(90deg);
+      transform-origin: center center;
+      width: min(88dvh, 540px) !important;
+      max-width: none !important;
+      max-height: 88dvw !important;
       padding: 0.7rem 0.95rem !important;
     }
 
@@ -1217,14 +1220,12 @@
 
         <!-- Chi tiết cấp độ & thế xếp quân -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="selectGameMode" class="block text-xs font-semibold text-amber-200/80 mb-1">Chi tiết đối thủ</label>
+          <div id="aiDifficultyField">
+            <label for="selectGameMode" class="block text-xs font-semibold text-amber-200/80 mb-1">Bậc chơi Đấu Máy</label>
             <select id="selectGameMode" class="w-full rounded-xl bg-stone-900/90 border border-amber-500/30 px-3 py-2 text-xs sm:text-sm text-amber-100 focus:outline-none focus:border-amber-400">
-              <option value="ai-master" selected>Đấu với Máy (Đại cao thủ)</option>
-              <option value="ai-hard">Đấu với Máy (Cao thủ)</option>
-              <option value="ai-easy">Đấu với Máy (Tập sự)</option>
-              <option value="pvp">2 Người chơi theo lượt</option>
-              <option value="online">Chơi Online (Mời bạn)</option>
+              <option value="ai-easy">Tập sự</option>
+              <option value="ai-hard" selected>Cao thủ</option>
+              <option value="ai-master">Đại cao thủ</option>
             </select>
           </div>
 
@@ -1250,12 +1251,7 @@
             </label>
           </div>
 
-          <div id="oaqInfoSection" class="hidden py-1">
-            <div class="font-medium text-amber-200">Luật Ô Ăn Quan</div>
-            <div class="text-[11px] text-amber-100/75 leading-relaxed mt-0.5">
-              Bàn dọc 12 ô (2 Ô Quan = 10 điểm/quan, 10 ô dân). Rải hết quân sang ô kế tiếp: nếu quân cuối rơi vào ô dân có quân thì bốc ô dân kế tiếp để rải tiếp; nếu ô kế tiếp trống thì ăn quân ở ô tiếp theo.
-            </div>
-          </div>
+
 
           <div class="flex items-center justify-between gap-3 py-1">
             <div>
@@ -1325,7 +1321,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v36 (Viền Phấn Ô Ăn Quan, Sỏi Ngẫu Nhiên & Bỏ Nhãn Ô)</strong>
+            Phiên bản: <strong class="text-amber-200">v37 (Xoay Cài Đặt Theo Màn Hình, Luật Ô Ăn Quan Trong Modal & Bậc Đấu Máy)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -1412,6 +1408,12 @@
         <div>
           <h3 class="font-bold text-amber-300 text-base mb-1">5. Luật Xử Hòa (Lặp lại 3 lần)</h3>
           <p>Nếu một bên lặp lại cùng một nước đi qua lại (đi rồi đi lại đúng nước đó) đủ <strong>03 lần</strong> trong ván cờ, ván đấu được xử <strong>Hòa</strong>.</p>
+        </div>
+        <div class="pt-3 border-t border-amber-500/25 space-y-2">
+          <h3 class="font-bold text-amber-300 text-base mb-1">Luật Chơi Ô Ăn Quan</h3>
+          <p>Bàn chơi gồm <strong>12 ô</strong> (2 Ô Quan lớn mỗi bên 10 điểm, 10 ô dân mỗi bên khởi đầu 5 quân). Đến lượt, bạn chọn 1 ô dân bên mình và chọn chiều rải sỏi sang ô kế tiếp.</p>
+          <p><strong>Rải tiếp &amp; Ăn quân:</strong> Rải từng quân sang các ô kế tiếp theo chiều đã chọn. Khi rải hết quân trên tay, nếu ô kế tiếp là ô dân có quân thì bốc hết quân ở ô dân kế tiếp đó để rải tiếp; nếu ô kế tiếp trống thì ăn toàn bộ quân ở ô tiếp sau ô trống đó (trường hợp liên tiếp gặp ô trống và ô có quân sẽ tiếp tục ăn theo hướng rải).</p>
+          <p><strong>Hết quân &amp; Kết thúc:</strong> Nếu tới lượt mà toàn bộ ô dân của bạn đều trống, bạn vay 5 điểm (nếu có đủ) để rải đều mỗi ô dân 1 quân. Ván đấu kết thúc khi cả 2 Ô Quan đều hết quân; bên nhiều điểm hơn thắng.</p>
         </div>
       </div>
       <div class="pt-4 mt-4 border-t border-amber-500/25 flex justify-end">
@@ -4007,7 +4009,6 @@
       } catch (_) {}
 
       if (inviteRoomCode) {
-        document.getElementById('selectGameMode').value = 'online';
         state.gameMode = 'online';
         startNewGame(true);
         const sModal = document.getElementById('settingsModal');
@@ -4089,14 +4090,11 @@
       });
 
       document.getElementById('selectGameMode').addEventListener('change', (e) => {
-        const nextMode = e.target.value;
-        if (nextMode !== 'online' && state.onlineRoomId) {
+        const nextDiff = e.target.value;
+        if (state.onlineRoomId) {
           leaveOnlineRoom();
         }
-        state.gameMode = nextMode;
-        if (nextMode === 'online') {
-          initOnlineBackend();
-        }
+        state.gameMode = nextDiff;
         startNewGame(true);
       });
 
@@ -4104,8 +4102,9 @@
         if (state.gameMode !== 'pvp' && state.gameMode !== 'online') return;
         SoundFX.playSelect();
         if (state.onlineRoomId) leaveOnlineRoom();
-        document.getElementById('selectGameMode').value = 'ai-hard';
-        state.gameMode = 'ai-hard';
+        const diffSel = document.getElementById('selectGameMode');
+        const chosenDiff = (diffSel && ['ai-easy', 'ai-hard', 'ai-master'].includes(diffSel.value)) ? diffSel.value : 'ai-hard';
+        state.gameMode = chosenDiff;
         startNewGame(true);
       });
 
@@ -4113,7 +4112,6 @@
         if (state.gameMode === 'pvp') return;
         SoundFX.playSelect();
         if (state.onlineRoomId) leaveOnlineRoom();
-        document.getElementById('selectGameMode').value = 'pvp';
         state.gameMode = 'pvp';
         startNewGame(true);
       });
@@ -4121,7 +4119,6 @@
       document.getElementById('quickModeOnline').addEventListener('click', () => {
         if (state.gameMode === 'online') return;
         SoundFX.playSelect();
-        document.getElementById('selectGameMode').value = 'online';
         state.gameMode = 'online';
         initOnlineBackend();
         startNewGame(true);
@@ -4770,11 +4767,9 @@
     function syncSettingsUIForGame(gameType) {
       const formField = document.getElementById('coGanhFormationField');
       const moSection = document.getElementById('coGanhOnlyRuleSection');
-      const oaqInfo = document.getElementById('oaqInfoSection');
       const isOAQ = gameType === 'o-an-quan';
       if (formField) formField.classList.toggle('hidden', isOAQ);
       if (moSection) moSection.classList.toggle('hidden', isOAQ);
-      if (oaqInfo) oaqInfo.classList.toggle('hidden', !isOAQ);
     }
 
     function getGameLabelVN(gameType) {
