@@ -447,9 +447,16 @@ function renderOaqBoard() {
   container.appendChild(middleGrid);
   container.appendChild(botQuan);
 
-  const finalScores = computeOaqFinalScores(oaqState);
-  document.getElementById('scoreBlue').textContent = String(finalScores[1]);
-  document.getElementById('scoreRed').textContent = String(finalScores[2]);
+  const dotBlue = document.getElementById('dotScoreBlue');
+  const dotRed = document.getElementById('dotScoreRed');
+  const labelYou = document.getElementById('labelScoreYou');
+  const labelOpp = document.getElementById('labelScoreOpp');
+  if (dotBlue) dotBlue.classList.add('hidden');
+  if (dotRed) dotRed.classList.add('hidden');
+  if (labelYou) labelYou.textContent = 'Quan';
+  if (labelOpp) labelOpp.textContent = 'Quân';
+  document.getElementById('scoreBlue').textContent = String(oaqState.quanCount[1] || 0);
+  document.getElementById('scoreRed').textContent = String(oaqState.scores[1] || 0);
 
   const turnText = document.getElementById('turnText');
   if (turnText) {
@@ -495,9 +502,21 @@ function switchActiveGame(gameType) {
   document.getElementById('appHeaderTitle').textContent = isOaq ? 'Ô Ăn Quan' : 'Cờ Gánh';
   document.getElementById('oaqFormationField').classList.toggle('hidden', !isOaq);
 
+  const dotBlue = document.getElementById('dotScoreBlue');
+  const dotRed = document.getElementById('dotScoreRed');
+  const labelYou = document.getElementById('labelScoreYou');
+  const labelOpp = document.getElementById('labelScoreOpp');
   if (isOaq) {
+    if (dotBlue) dotBlue.classList.add('hidden');
+    if (dotRed) dotRed.classList.add('hidden');
+    if (labelYou) labelYou.textContent = 'Quan';
+    if (labelOpp) labelOpp.textContent = 'Quân';
     startNewOaqGame();
   } else {
+    if (dotBlue) dotBlue.classList.remove('hidden');
+    if (dotRed) dotRed.classList.remove('hidden');
+    if (labelYou) labelYou.textContent = 'Bạn';
+    if (labelOpp) labelOpp.textContent = 'Đối thủ';
     startNewGame(true);
   }
 }
