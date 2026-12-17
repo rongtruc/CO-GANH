@@ -4841,13 +4841,11 @@
           steps.push({ type: 'drop', pitIdx: cur, hand, delay: 880 });
         }
 
-        if (cur === 0 || cur === 6) {
-          break;
-        }
-
         const nextIdx = (cur + dir + 12) % 12;
         const nextPit = pits[nextIdx];
 
+        // Nếu ô tiếp theo có quân dân (không phải ô quan): bốc đi tiếp
+        // (bao gồm cả trường hợp quân cuối cùng vừa rơi vào ô quan)
         if (nextIdx !== 0 && nextIdx !== 6 && nextPit.dan > 0) {
           hand = nextPit.dan;
           nextPit.dan = 0;
@@ -4856,6 +4854,7 @@
           continue;
         }
 
+        // Nếu ô tiếp theo trống: ăn ô kế tiếp (và ăn dây chuyền nếu sau đó lại gặp ô trống)
         if (oaqPitPoints(nextPit) === 0) {
           let emptyIdx = nextIdx;
           while (true) {
