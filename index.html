@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Cờ Gánh — Trò Chơi Dân Gian Việt Nam</title>
+  <title>Cờ Gánh & Ô Ăn Quan — Trò Chơi Dân Gian Việt Nam</title>
 
   <!-- Cấu hình ứng dụng web độc lập (PWA) cho iOS / iPadOS -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -606,6 +606,318 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
     }
 
+
+    /* === MÀN HÌNH CHỌN TRÒ CHƠI & BÀN Ô ĂN QUAN (XOAY DỌC) === */
+    .launcher-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(217, 167, 96, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(185, 43, 39, 0.18) 0%, transparent 45%),
+        linear-gradient(160deg, #2d1b0e 0%, #1a0f07 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .launcher-card {
+      background: linear-gradient(155deg, rgba(84, 52, 26, 0.92), rgba(45, 27, 14, 0.96));
+      border: 2px solid rgba(251, 191, 36, 0.42);
+      border-radius: 1.5rem;
+      padding: 1.25rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .launcher-card:hover,
+    .launcher-card:active {
+      transform: translateY(-3px) scale(1.015);
+      border-color: rgba(251, 191, 36, 0.92);
+      box-shadow: 0 16px 36px rgba(245, 158, 11, 0.22);
+    }
+
+    .oaq-board-stage {
+      width: min(94vw, 370px);
+      height: min(calc(100dvh - 196px), 650px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding: 0.65rem;
+      border-radius: 1.75rem;
+      background: linear-gradient(145deg, #6e421d, #44250c);
+      border: 2px solid #8a5629;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.68), inset 0 2px 3px rgba(255, 224, 178, 0.25);
+    }
+
+    body.has-chat-panel .oaq-board-stage {
+      height: min(calc(100dvh - 320px), 570px);
+    }
+
+    .oaq-middle-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(5, 1fr);
+      gap: 0.42rem;
+      min-height: 0;
+    }
+
+    .oaq-pit {
+      position: relative;
+      border-radius: 1rem;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 240, 210, 0.34), rgba(154, 101, 45, 0.42)),
+        #d7ad73;
+      border: 2px solid #593315;
+      box-shadow: inset 0 5px 12px rgba(45, 24, 8, 0.55), 0 1px 0 rgba(255, 232, 195, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.28rem;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .oaq-pit.oaq-quan {
+      height: 15.5%;
+      min-height: 68px;
+      border-radius: 2rem;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 244, 218, 0.4), rgba(138, 86, 36, 0.48)),
+        #cfa163;
+      border: 2.5px solid #6b3d17;
+    }
+
+    .oaq-pit.oaq-playable {
+      cursor: pointer;
+    }
+
+    .oaq-pit.oaq-playable:hover {
+      border-color: #fde68a;
+      box-shadow: inset 0 4px 10px rgba(45, 24, 8, 0.45), 0 0 12px rgba(251, 191, 36, 0.45);
+    }
+
+    .oaq-pit.oaq-selected {
+      border-color: #60a5fa !important;
+      box-shadow: inset 0 4px 10px rgba(30, 58, 138, 0.35), 0 0 16px rgba(96, 165, 250, 0.78) !important;
+      transform: scale(1.02);
+    }
+
+    .oaq-pit.oaq-last-active {
+      border-color: #facc15;
+    }
+
+    .oaq-pebble-area {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 2px;
+      padding: 2px;
+      pointer-events: none;
+    }
+
+    .pebble {
+      display: inline-block;
+      border-radius: 58% 42% 48% 52% / 46% 56% 44% 54%;
+      box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.35), inset 2px 2px 3px rgba(255, 255, 255, 0.35), 0 1.5px 2px rgba(0, 0, 0, 0.42);
+      flex-shrink: 0;
+    }
+
+    .pebble-dan {
+      width: 12px;
+      height: 10px;
+      background: linear-gradient(140deg, #f3f4f6 0%, #9ca3af 55%, #4b5563 100%);
+      border: 0.5px solid rgba(31, 41, 55, 0.65);
+    }
+
+    .pebble-dan.tone-warm {
+      background: linear-gradient(140deg, #fef3c7 0%, #d6c29f 55%, #7c6850 100%);
+    }
+
+    .pebble-dan.tone-slate {
+      background: linear-gradient(140deg, #e0f2fe 0%, #94a3b8 55%, #334155 100%);
+    }
+
+    .pebble-quan {
+      width: 34px;
+      height: 27px;
+      border-radius: 54% 46% 44% 56% / 52% 44% 56% 48%;
+      background: linear-gradient(140deg, #fde68a 0%, #d97706 48%, #78350f 100%);
+      border: 1.5px solid #fef3c7;
+      box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.45), inset 3px 3px 6px rgba(255, 255, 255, 0.5), 0 4px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .oaq-count-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      background: rgba(28, 16, 7, 0.86);
+      color: #fef3c7;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      pointer-events: none;
+    }
+
+    .oaq-side-label {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(59, 34, 13, 0.72);
+      pointer-events: none;
+    }
+
+    .oaq-dir-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 0.25rem;
+      z-index: 30;
+    }
+
+    .turn-badge.turn-you {
+      color: #60a5fa;
+      background-color: rgba(30, 58, 138, 0.45);
+      border-color: rgba(96, 165, 250, 0.75);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.32);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .turn-badge.turn-opp {
+      color: #f87171;
+      background-color: rgba(127, 29, 29, 0.45);
+      border-color: rgba(248, 113, 113, 0.75);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.32);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+
+    /* === TỰ ĐỘNG XOAY TOÀN BỘ MÀN HÌNH KHI CHỌN Ô ĂN QUAN (KHÔNG PHỤ THUỘC KHÓA XOAY ĐIỆN THOẠI) === */
+    #autoRotateStage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transform-origin: center center;
+    }
+
+    body.oaq-auto-landscape {
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    body.oaq-auto-landscape #autoRotateStage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100dvh;
+      height: 100dvw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      padding: max(0.35rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-top)) max(0.35rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom));
+      gap: 0.2rem;
+    }
+
+    body.oaq-auto-landscape header {
+      padding-top: 0.05rem;
+      padding-bottom: 0.05rem;
+    }
+
+    body.oaq-auto-landscape header h1 {
+      font-size: 0.92rem !important;
+    }
+
+    body.oaq-auto-landscape #modeSubtitle {
+      display: none;
+    }
+
+    body.oaq-auto-landscape .oaq-board-stage {
+      width: min(68vw, 480px) !important;
+      height: calc(100% - 76px) !important;
+      max-height: 360px !important;
+      padding: 0.35rem !important;
+      gap: 0.25rem !important;
+    }
+
+    body.oaq-auto-landscape.has-chat-panel .oaq-board-stage {
+      width: min(50vw, 390px) !important;
+      height: calc(100% - 76px) !important;
+    }
+
+    body.oaq-auto-landscape .oaq-pit.oaq-quan {
+      min-height: 36px !important;
+      height: 15% !important;
+    }
+
+    body.oaq-auto-landscape .pebble-quan {
+      width: 18px !important;
+      height: 15px !important;
+    }
+
+    body.oaq-auto-landscape .pebble-dan {
+      width: 9px !important;
+      height: 7px !important;
+    }
+
+    body.oaq-auto-landscape footer {
+      max-width: 100% !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 0.45rem !important;
+    }
+
+    body.oaq-auto-landscape footer > div:first-child {
+      flex: 1 1 0%;
+      padding: 0.3rem 0.6rem !important;
+    }
+
+    body.oaq-auto-landscape .turn-badge {
+      font-size: 0.8rem !important;
+      padding: 0.12rem 0.5rem !important;
+    }
+
+    body.oaq-auto-landscape #mainChatBox {
+      flex: 1 1 0%;
+      max-height: 68px !important;
+      padding: 0.25rem 0.5rem !important;
+    }
+
+    body.oaq-auto-landscape #chatMessagesList {
+      height: 32px !important;
+      max-height: 32px !important;
+    }
+
+    body.oaq-auto-landscape #settingsModal > div,
+    body.oaq-auto-landscape #rulesModal > div,
+    body.oaq-auto-landscape #iosInstallModal > div,
+    body.oaq-auto-landscape #surrenderConfirmModal > div,
+    body.oaq-auto-landscape #victoryModal > div {
+      max-height: 92% !important;
+      max-width: min(90vw, 520px) !important;
+      padding: 0.7rem 0.95rem !important;
+    }
+
     /* Thanh cuộn tinh gọn */
     ::-webkit-scrollbar {
       width: 5px;
@@ -624,7 +936,58 @@
   </style>
 </head>
 <body class="flex flex-col items-center justify-between">
+  <!-- MÀN HÌNH CHỌN TRÒ CHƠI NGAY KHI MỞ ỨNG DỤNG -->
+  <div id="gameLauncherModal" class="launcher-overlay">
+    <div class="max-w-lg w-full space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold">
+          <span>🎮</span>
+          <span>Trò Chơi Dân Gian Việt Nam</span>
+        </div>
+        <h1 class="font-serif-vn text-2xl sm:text-3xl font-extrabold text-amber-200">Chọn Trò Chơi</h1>
+        <p class="text-xs sm:text-sm text-amber-100/75">Đều hỗ trợ Đấu với Máy, 2 Người, Online &amp; Offline</p>
+      </div>
 
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button id="btnLaunchCoGanh" type="button" class="launcher-card flex flex-col items-center gap-3">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/25 to-red-800/35 border border-amber-400/50 flex items-center justify-center shadow-inner">
+            <svg viewBox="0 0 40 40" class="w-10 h-10 text-amber-300" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="6" y="6" width="28" height="28" rx="2" />
+              <line x1="6" y1="6" x2="34" y2="34" />
+              <line x1="34" y1="6" x2="6" y2="34" />
+              <polygon points="20,6 34,20 20,34 6,20" />
+              <circle cx="20" cy="20" r="3.2" fill="#b92b27" stroke="none" />
+              <circle cx="13" cy="13" r="2.6" fill="#2563eb" stroke="none" />
+              <circle cx="27" cy="27" r="2.6" fill="#2563eb" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-serif-vn text-xl font-extrabold text-amber-200">Cờ Gánh</div>
+            <div class="text-xs text-amber-100/75 mt-1">Bàn 5×5 • Gánh, Chẹt &amp; Luật Mở</div>
+          </div>
+        </button>
+
+        <button id="btnLaunchOAnQuan" type="button" class="launcher-card flex flex-col items-center gap-3">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/25 to-stone-700/45 border border-amber-400/50 flex items-center justify-center shadow-inner">
+            <div class="flex items-center gap-1.5">
+              <span class="pebble pebble-quan" style="width:20px;height:16px;"></span>
+              <div class="flex flex-col gap-1">
+                <span class="pebble pebble-dan tone-warm" style="width:10px;height:8px;"></span>
+                <span class="pebble pebble-dan tone-slate" style="width:10px;height:8px;"></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="font-serif-vn text-xl font-extrabold text-amber-200">Ô Ăn Quan</div>
+            <div class="text-xs text-amber-100/75 mt-1">Bàn dọc • Viên sỏi • Quan = 10 quân</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="autoRotateStage">
   <!-- THANH TRÊN GỌN GÀNG: Tên game, Tỷ số 2 phe & Nút Cài đặt (Bánh răng) -->
   <header class="w-full max-w-4xl flex items-center justify-between gap-2 shrink-0">
     <!-- Logo & Tên -->
@@ -641,7 +1004,7 @@
         </svg>
       </div>
       <div class="truncate">
-        <h1 class="font-serif-vn text-base sm:text-xl font-extrabold tracking-wide text-amber-200 leading-none">
+        <h1 id="appHeaderTitle" class="font-serif-vn text-base sm:text-xl font-extrabold tracking-wide text-amber-200 leading-none">
           Cờ Gánh
         </h1>
         <p id="modeSubtitle" class="text-[11px] sm:text-xs text-amber-200/80 whitespace-nowrap mt-0.5">Đấu với Máy (Cao thủ)</p>
@@ -652,19 +1015,27 @@
     <div class="flex items-center gap-1.5 sm:gap-2.5">
       <div id="pillPlayerBlue" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl parchment-panel border-2 border-sky-400/80 transition">
         <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-blue-600 border border-blue-200 inline-block"></span>
-        <span class="text-[11px] sm:text-xs font-semibold text-sky-200 hidden xs:inline">Xanh</span>
+        <span id="labelScoreYou" class="text-[11px] sm:text-xs font-semibold text-sky-200 hidden xs:inline">Bạn</span>
         <span id="scoreBlue" class="text-sm sm:text-base font-extrabold text-white leading-none">8</span>
       </div>
 
       <div id="pillPlayerRed" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl parchment-panel border border-amber-500/25 transition">
         <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-700 border border-red-200 inline-block"></span>
-        <span class="text-[11px] sm:text-xs font-semibold text-rose-200 hidden xs:inline">Đỏ</span>
+        <span id="labelScoreOpp" class="text-[11px] sm:text-xs font-semibold text-rose-200 hidden xs:inline">Đối thủ</span>
         <span id="scoreRed" class="text-sm sm:text-base font-extrabold text-white leading-none">8</span>
       </div>
     </div>
 
     <!-- Nút hành động nhanh: Đi lại, Ván mới & Bánh răng Tùy chọn -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btnSwitchGame" type="button" title="Đổi trò chơi" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl parchment-panel hover:bg-amber-800/35 text-amber-200 flex items-center justify-center transition">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      </button>
       <button id="btnUndo" type="button" disabled title="Đi lại" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl parchment-panel hover:bg-amber-800/35 disabled:opacity-40 disabled:pointer-events-none text-amber-200 flex items-center justify-center transition">
         <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 14 4 9l5-5" />
@@ -705,7 +1076,7 @@
       <span id="moAlertText">THẾ MỞ! Bắt buộc đi nước gánh</span>
     </div>
 
-    <div class="board-stage wood-board-frame rounded-3xl p-2 sm:p-3.5 flex items-center justify-center">
+    <div id="coGanhBoardWrapper" class="board-stage wood-board-frame rounded-3xl p-2 sm:p-3.5 flex items-center justify-center">
       <div class="wood-board-surface w-full h-full rounded-2xl p-1 sm:p-2 flex items-center justify-center relative">
         <svg id="boardSvg" viewBox="0 0 500 500" class="w-full h-full touch-none overflow-visible" role="img" aria-label="Bàn cờ gánh 5x5">
           <defs>
@@ -732,6 +1103,24 @@
         </svg>
       </div>
     </div>
+
+    <!-- BÀN CỜ Ô ĂN QUAN XOAY DỌC TỐI ĐA TẦM NHÌN -->
+    <div id="oaqBoardWrapper" class="hidden flex-col items-center justify-center w-full h-full">
+      <div id="oaqDirBar" class="hidden oaq-dir-bar">
+        <button id="btnOaqDirUp" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg border border-sky-200 transition">
+          ↑ Rải lên
+        </button>
+        <button id="btnOaqDirDown" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg border border-amber-200 transition">
+          ↓ Rải xuống
+        </button>
+        <button id="btnOaqCancelSelect" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold text-xs border border-amber-500/30 transition">
+          Hủy
+        </button>
+      </div>
+      <div id="oaqBoardContainer" class="oaq-board-stage">
+        <!-- Render bằng JS -->
+      </div>
+    </div>
   </main>
 
   <!-- THANH TRẠNG THÁI, NÚT THAO TÁC "MỞ" & Ô CHAT TRỰC TIẾP TRÊN MÀN HÌNH CHÍNH -->
@@ -740,7 +1129,7 @@
       <div class="flex items-center justify-between gap-2">
         <div id="turnBadge" class="turn-badge turn-blue shrink-0">
           <span id="turnDot" class="w-3 h-3 rounded-full bg-sky-400 shadow"></span>
-          <span id="turnText">Lượt Xanh Chàm</span>
+          <span id="turnText">Lượt đi của bạn</span>
         </div>
         <button id="btnToggleMoAction" type="button" title="Mở gánh mời đối thủ ăn" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition">
           <span>👐</span>
@@ -768,6 +1157,8 @@
       </div>
     </div>
   </footer>
+
+  </div><!-- /#autoRotateStage -->
 
   <!-- NGĂN / MODAL TÙY CHỌN TẬP TRUNG (MỞ KHI NHẤN BÁNH RĂNG) -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
@@ -894,7 +1285,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v29 (Hỗ trợ Offline)</strong>
+            Phiên bản: <strong class="text-amber-200">v32 (Tự Xoay Màn Hình Khi Chơi Ô Ăn Quan)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -1857,9 +2248,7 @@
         const isSelectingMo = state.isMoSelecting;
 
         const visualTurn = getVisualPieceColor(state.turn);
-        const turnSideLabel = (state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole)
-          ? (state.turn === state.onlinePlayerRole ? 'Xanh (Bạn)' : 'Đỏ (Đối thủ)')
-          : (state.turn === BLUE ? 'Xanh Chàm' : 'Đỏ Son');
+        const turnPhrase = visualTurn === BLUE ? 'Lượt đi của bạn' : 'Lượt đi của đối thủ';
 
         if (visualTurn === BLUE) {
           pillBlue.classList.add('border-2', 'border-sky-400/80');
@@ -1867,20 +2256,20 @@
           pillRed.classList.remove('border-2', 'border-rose-400/80');
           pillRed.classList.add('border', 'border-amber-500/25');
           if (turnBadge) {
-            turnBadge.className = isForcedResponse ? 'turn-badge turn-forced shrink-0' : 'turn-badge turn-blue shrink-0';
+            turnBadge.className = isForcedResponse ? 'turn-badge turn-forced shrink-0' : 'turn-badge turn-you shrink-0';
           }
           turnDot.className = isForcedResponse ? 'w-3 h-3 rounded-full bg-amber-400 animate-ping' : 'w-3 h-3 rounded-full bg-sky-400 shadow';
-          turnText.textContent = isForcedResponse ? `⚡ Bị Mở: ${turnSideLabel}` : `Lượt ${turnSideLabel}`;
+          turnText.textContent = isForcedResponse ? '⚡ Bị Mở: Lượt đi của bạn' : turnPhrase;
         } else {
           pillRed.classList.add('border-2', 'border-rose-400/80');
           pillRed.classList.remove('border', 'border-amber-500/25');
           pillBlue.classList.remove('border-2', 'border-sky-400/80');
           pillBlue.classList.add('border', 'border-amber-500/25');
           if (turnBadge) {
-            turnBadge.className = isForcedResponse ? 'turn-badge turn-forced shrink-0' : 'turn-badge turn-red shrink-0';
+            turnBadge.className = isForcedResponse ? 'turn-badge turn-forced shrink-0' : 'turn-badge turn-opp shrink-0';
           }
           turnDot.className = isForcedResponse ? 'w-3 h-3 rounded-full bg-amber-400 animate-ping' : 'w-3 h-3 rounded-full bg-rose-400 shadow';
-          turnText.textContent = isForcedResponse ? `⚡ Bị Mở: ${turnSideLabel}` : `Lượt ${turnSideLabel}`;
+          turnText.textContent = isForcedResponse ? '⚡ Bị Mở: Lượt đi của đối thủ' : turnPhrase;
         }
 
         // Cập nhật trạng thái nút "Mở" (tùy chọn của người chơi trong lượt)
@@ -3368,7 +3757,7 @@
             display: 'standalone',
             background_color: '#26170c',
             theme_color: '#26170c',
-            orientation: 'portrait',
+            orientation: 'any',
             icons: [
               {
                 src: iconDataUrl,
@@ -3796,5 +4185,536 @@
       document.getElementById('btnPlayAgain').addEventListener('click', () => startNewGame());
     });
   </script>
+
+  <script>
+    /**
+     * ============================================================================
+     * TRÒ CHƠI Ô ĂN QUAN (BÀN DỌC, VIÊN SỎI, QUAN = 10 QUÂN)
+     * Chỉ số 12 ô theo vòng kim đồng hồ (dạng dọc):
+     *   0: Ô Quan trên
+     *   1..5: Cột phải từ trên xuống (Ô dân của ĐỐI THỦ)
+     *   6: Ô Quan dưới
+     *   7..11: Cột trái từ dưới lên (Ô dân của BẠN)
+     * ============================================================================
+     */
+    const OAQ_QUAN_VALUE = 10;
+    let activeGameType = 'co-ganh'; // 'co-ganh' | 'o-an-quan'
+
+    const oaqState = {
+      // Mỗi ô chứa { dan: number, quan: number }
+      pits: [],
+      turn: BLUE, // BLUE = Bạn, RED = Đối thủ
+      scores: { [BLUE]: 0, [RED]: 0 },
+      selectedPit: null,
+      lastPit: null,
+      history: [],
+      gameOver: false,
+      winner: null,
+      aiTimer: null,
+      moveLogs: []
+    };
+
+    function oaqCreateInitialPits() {
+      const pits = Array.from({ length: 12 }, () => ({ dan: 5, quan: 0 }));
+      pits[0] = { dan: 0, quan: 1 };
+      pits[6] = { dan: 0, quan: 1 };
+      return pits;
+    }
+
+    function oaqPitPoints(pit) {
+      return pit.dan + pit.quan * OAQ_QUAN_VALUE;
+    }
+
+    function oaqGetMySidePits(player) {
+      if (state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED) {
+        return player === RED ? [7, 8, 9, 10, 11] : [1, 2, 3, 4, 5];
+      }
+      return player === BLUE ? [7, 8, 9, 10, 11] : [1, 2, 3, 4, 5];
+    }
+
+    function oaqSidePitsRaw(player) {
+      return player === BLUE ? [7, 8, 9, 10, 11] : [1, 2, 3, 4, 5];
+    }
+
+    function oaqStartNewGame(silent = false) {
+      if (oaqState.aiTimer) {
+        clearTimeout(oaqState.aiTimer);
+        oaqState.aiTimer = null;
+      }
+      const modal = document.getElementById('victoryModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      oaqState.pits = oaqCreateInitialPits();
+      oaqState.turn = BLUE;
+      oaqState.scores = { [BLUE]: 0, [RED]: 0 };
+      oaqState.selectedPit = null;
+      oaqState.lastPit = null;
+      oaqState.history = [];
+      oaqState.gameOver = false;
+      oaqState.winner = null;
+      oaqState.moveLogs = [];
+      oaqHideDirBar();
+      oaqRender();
+      setStatusNotice('Chọn 1 ô dân bên cột của bạn để rải sỏi.');
+      if (!silent && state.gameMode === 'online' && state.onlineRoomId) {
+        pushOnlineRoomState();
+      }
+    }
+
+    function oaqHideDirBar() {
+      const bar = document.getElementById('oaqDirBar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    function oaqShowDirBar() {
+      const bar = document.getElementById('oaqDirBar');
+      if (bar) bar.classList.remove('hidden');
+    }
+
+    function oaqEnsurePebblesToMove(player) {
+      const side = oaqSidePitsRaw(player);
+      const totalDan = side.reduce((acc, idx) => acc + oaqState.pits[idx].dan, 0);
+      if (totalDan > 0) return true;
+      if (oaqState.scores[player] < 5) {
+        return false; // Không đủ 5 quân để vay rải
+      }
+      oaqState.scores[player] -= 5;
+      side.forEach((idx) => {
+        oaqState.pits[idx].dan += 1;
+      });
+      setStatusNotice(player === BLUE ? 'Bạn hết quân nên tự động vay 5 quân rải đều.' : 'Đối thủ hết quân nên tự động vay 5 quân rải đều.');
+      return true;
+    }
+
+    function oaqIsGameOver() {
+      const q0Empty = oaqPitPoints(oaqState.pits[0]) === 0;
+      const q6Empty = oaqPitPoints(oaqState.pits[6]) === 0;
+      return q0Empty && q6Empty;
+    }
+
+    function oaqFinishGame() {
+      // Cộng nốt dân còn lại trên bàn về cho từng bên
+      oaqSidePitsRaw(BLUE).forEach((idx) => {
+        oaqState.scores[BLUE] += oaqState.pits[idx].dan;
+        oaqState.pits[idx].dan = 0;
+      });
+      oaqSidePitsRaw(RED).forEach((idx) => {
+        oaqState.scores[RED] += oaqState.pits[idx].dan;
+        oaqState.pits[idx].dan = 0;
+      });
+
+      oaqState.gameOver = true;
+      const sYou = oaqState.scores[state.gameMode === 'online' && state.onlinePlayerRole === RED ? RED : BLUE];
+      const sOpp = oaqState.scores[state.gameMode === 'online' && state.onlinePlayerRole === RED ? BLUE : RED];
+
+      const titleEl = document.getElementById('victoryTitle');
+      const subEl = document.getElementById('victorySubtitle');
+      const badgeEl = document.getElementById('victoryBadge');
+
+      if (sYou > sOpp) {
+        oaqState.winner = BLUE;
+        if (titleEl) titleEl.textContent = 'Bạn Thắng Cuộc!';
+        if (badgeEl) badgeEl.textContent = '🏆';
+      } else if (sOpp > sYou) {
+        oaqState.winner = RED;
+        if (titleEl) titleEl.textContent = 'Đối Thủ Thắng Cuộc!';
+        if (badgeEl) badgeEl.textContent = '🪨';
+      } else {
+        oaqState.winner = null;
+        if (titleEl) titleEl.textContent = 'Hòa Nhau!';
+        if (badgeEl) badgeEl.textContent = '🤝';
+      }
+      if (subEl) subEl.textContent = `Tỷ số cuối: Bạn ${sYou} điểm — Đối thủ ${sOpp} điểm.`;
+
+      const modal = document.getElementById('victoryModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      SoundFX.playWin();
+      oaqRender();
+    }
+
+    /**
+     * Thực hiện nước rải sỏi theo ĐÚNG luật bạn đã sửa:
+     * - Khi quân cuối cùng rơi vào 1 ô dân có quân (tức trước đó có >= 1 quân, nay thành >= 2 quân):
+     *   bốc toàn bộ quân ở Ô DÂN KẾ TIẾP (ô bên cạnh) theo đúng chiều rải để rải tiếp.
+     * - Nếu ô cuối cùng là Ô QUAN hoặc ô kế tiếp là Ô TRỐNG: xét ăn quân hoặc dừng.
+     */
+    function oaqSimulateMove(pitsInput, startIdx, dir) {
+      const pits = pitsInput.map(p => ({ ...p }));
+      let gained = 0;
+      let cur = startIdx;
+      let hand = pits[cur].dan;
+      pits[cur].dan = 0;
+
+      if (hand <= 0) return null;
+
+      let safety = 0;
+      while (safety < 200) {
+        safety++;
+        while (hand > 0) {
+          cur = (cur + dir + 12) % 12;
+          pits[cur].dan += 1;
+          hand -= 1;
+        }
+
+        // Quân cuối cùng vừa rơi vào ô `cur`
+        // Nếu ô cuối là Ô QUAN -> dừng lượt
+        if (cur === 0 || cur === 6) {
+          break;
+        }
+
+        const nextIdx = (cur + dir + 12) % 12;
+        const nextPit = pits[nextIdx];
+
+        // Ô bên cạnh có quân -> bốc ô bên cạnh rải tiếp (không bốc ô quan)
+        if (nextIdx !== 0 && nextIdx !== 6 && nextPit.dan > 0) {
+          hand = nextPit.dan;
+          nextPit.dan = 0;
+          cur = nextIdx;
+          continue;
+        }
+
+        // Ô bên cạnh là ô trống -> xét ăn ô kế sau ô trống đó
+        if (oaqPitPoints(nextPit) === 0) {
+          let emptyIdx = nextIdx;
+          while (true) {
+            const eatIdx = (emptyIdx + dir + 12) % 12;
+            const eatPit = pits[eatIdx];
+            const pts = oaqPitPoints(eatPit);
+            if (pts > 0) {
+              gained += pts;
+              eatPit.dan = 0;
+              eatPit.quan = 0;
+              const afterEatIdx = (eatIdx + dir + 12) % 12;
+              if (oaqPitPoints(pits[afterEatIdx]) === 0) {
+                emptyIdx = afterEatIdx;
+                continue;
+              }
+            }
+            break;
+          }
+        }
+        break;
+      }
+
+      return { pits, gained, lastPit: cur };
+    }
+
+    function oaqExecuteMove(startIdx, dir, fromRemote = false) {
+      if (oaqState.gameOver) return;
+      const player = oaqState.turn;
+      const sim = oaqSimulateMove(oaqState.pits, startIdx, dir);
+      if (!sim) return;
+
+      oaqState.history.push({
+        pits: oaqState.pits.map(p => ({ ...p })),
+        turn: oaqState.turn,
+        scores: { ...oaqState.scores },
+        moveLogs: oaqState.moveLogs.slice()
+      });
+
+      oaqState.pits = sim.pits;
+      oaqState.lastPit = sim.lastPit;
+      oaqState.scores[player] += sim.gained;
+      oaqState.selectedPit = null;
+      oaqHideDirBar();
+
+      const who = player === BLUE ? 'Bạn' : 'Đối thủ';
+      const dirLabel = dir === 1 ? 'xuống' : 'lên';
+      oaqState.moveLogs.push({
+        player,
+        text: `${who}: ô ${startIdx} (${dirLabel})${sim.gained > 0 ? ` +${sim.gained} điểm` : ''}`
+      });
+
+      if (sim.gained > 0) {
+        SoundFX.playCapture();
+        setStatusNotice(`${who} ăn được ${sim.gained} điểm!`);
+      } else {
+        SoundFX.playMove();
+        setStatusNotice(`${who} đã rải sỏi xong.`);
+      }
+
+      if (oaqIsGameOver()) {
+        oaqFinishGame();
+        if (!fromRemote && state.gameMode === 'online' && state.onlineRoomId) {
+          pushOnlineRoomState();
+        }
+        return;
+      }
+
+      oaqState.turn = player === BLUE ? RED : BLUE;
+      const canMove = oaqEnsurePebblesToMove(oaqState.turn);
+      if (!canMove) {
+        oaqFinishGame();
+        return;
+      }
+
+      oaqRender();
+
+      if (!fromRemote && state.gameMode === 'online' && state.onlineRoomId) {
+        pushOnlineRoomState();
+      }
+
+      const isAITurn = (state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && oaqState.turn === RED;
+      if (isAITurn && !oaqState.gameOver) {
+        setStatusNotice('Đối thủ đang tính nước đi...');
+        oaqState.aiTimer = setTimeout(() => oaqPerformAIMove(), 600);
+      }
+    }
+
+    function oaqPerformAIMove() {
+      if (oaqState.gameOver || oaqState.turn !== RED) return;
+      const side = oaqSidePitsRaw(RED).filter(idx => oaqState.pits[idx].dan > 0);
+      if (side.length === 0) return;
+
+      let bestMove = null;
+      let bestScore = -Infinity;
+
+      for (const idx of side) {
+        for (const dir of [1, -1]) {
+          const sim = oaqSimulateMove(oaqState.pits, idx, dir);
+          if (!sim) continue;
+          const score = sim.gained + (state.gameMode === 'ai-easy' ? Math.random() * 8 : Math.random() * 1.5);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMove = { idx, dir };
+          }
+        }
+      }
+      if (bestMove) {
+        oaqExecuteMove(bestMove.idx, bestMove.dir);
+      }
+    }
+
+    function oaqBuildPebblesHTML(pit) {
+      const html = [];
+      for (let i = 0; i < pit.quan; i++) {
+        html.push('<span class="pebble pebble-quan"></span>');
+      }
+      const tones = ['', 'tone-warm', 'tone-slate'];
+      const displayCount = Math.min(pit.dan, 24);
+      for (let i = 0; i < displayCount; i++) {
+        html.push(`<span class="pebble pebble-dan ${tones[i % 3]}"></span>`);
+      }
+      return html.join('');
+    }
+
+    function oaqRender() {
+      const container = document.getElementById('oaqBoardContainer');
+      if (!container) return;
+
+      const isFlipped = state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED;
+      const topQuanIdx = isFlipped ? 6 : 0;
+      const botQuanIdx = isFlipped ? 0 : 6;
+      const playableSet = new Set(oaqGetMySidePits(oaqState.turn));
+
+      const pitCanClick = (idx) => {
+        if (oaqState.gameOver) return false;
+        if (idx === 0 || idx === 6) return false;
+        if ((state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && oaqState.turn === RED) return false;
+        if (state.gameMode === 'online' && oaqState.turn !== state.onlinePlayerRole) return false;
+        return playableSet.has(idx) && oaqState.pits[idx].dan > 0;
+      };
+
+      const renderPitDiv = (idx, extraCls = '', label = '') => {
+        const pit = oaqState.pits[idx];
+        const pts = oaqPitPoints(pit);
+        const cls = ['oaq-pit'];
+        if (extraCls) cls.push(extraCls);
+        if (pitCanClick(idx)) cls.push('oaq-playable');
+        if (oaqState.selectedPit === idx) cls.push('oaq-selected');
+        if (oaqState.lastPit === idx) cls.push('oaq-last-active');
+        return `
+          <div class="${cls.join(' ')}" data-oaq-pit="${idx}">
+            ${label ? `<span class="oaq-side-label">${label}</span>` : ''}
+            <div class="oaq-pebble-area">${oaqBuildPebblesHTML(pit)}</div>
+            <span class="oaq-count-badge">${pts}</span>
+          </div>
+        `;
+      };
+
+      // Hàng dọc 5x2 ở giữa: cột trái (ô của bạn: 11->7), cột phải (ô đối thủ: 1->5)
+      const leftOrder = isFlipped ? [1, 2, 3, 4, 5] : [11, 10, 9, 8, 7];
+      const rightOrder = isFlipped ? [11, 10, 9, 8, 7] : [1, 2, 3, 4, 5];
+
+      let midHtml = '';
+      for (let r = 0; r < 5; r++) {
+        midHtml += renderPitDiv(leftOrder[r], '', r === 2 ? 'Bạn' : '');
+        midHtml += renderPitDiv(rightOrder[r], '', r === 2 ? 'Đối thủ' : '');
+      }
+
+      container.innerHTML =
+        renderPitDiv(topQuanIdx, 'oaq-quan', 'QUAN') +
+        `<div class="oaq-middle-grid">${midHtml}</div>` +
+        renderPitDiv(botQuanIdx, 'oaq-quan', 'QUAN');
+
+      container.querySelectorAll('[data-oaq-pit]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.getAttribute('data-oaq-pit'));
+          if (!pitCanClick(idx)) return;
+          SoundFX.playSelect();
+          oaqState.selectedPit = idx;
+          oaqShowDirBar();
+          oaqRender();
+        });
+      });
+
+      // Cập nhật điểm số & lượt chơi trên Header / Footer
+      const isOnlineGuest = state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED;
+      const yourScore = isOnlineGuest ? oaqState.scores[RED] : oaqState.scores[BLUE];
+      const oppScore = isOnlineGuest ? oaqState.scores[BLUE] : oaqState.scores[RED];
+
+      const scoreYouEl = document.getElementById('scoreBlue');
+      const scoreOppEl = document.getElementById('scoreRed');
+      if (scoreYouEl) scoreYouEl.textContent = String(yourScore);
+      if (scoreOppEl) scoreOppEl.textContent = String(oppScore);
+
+      const turnBadge = document.getElementById('turnBadge');
+      const turnDot = document.getElementById('turnDot');
+      const turnText = document.getElementById('turnText');
+      const isYourTurn = isOnlineGuest ? oaqState.turn === RED : oaqState.turn === BLUE;
+
+      if (turnBadge && turnDot && turnText && !oaqState.gameOver) {
+        if (isYourTurn) {
+          turnBadge.className = 'turn-badge turn-you shrink-0';
+          turnDot.className = 'w-3 h-3 rounded-full bg-sky-400 shadow';
+          turnText.textContent = 'Lượt đi của bạn';
+        } else {
+          turnBadge.className = 'turn-badge turn-opp shrink-0';
+          turnDot.className = 'w-3 h-3 rounded-full bg-rose-400 shadow';
+          turnText.textContent = 'Lượt đi của đối thủ';
+        }
+      }
+
+      const btnUndo = document.getElementById('btnUndo');
+      if (btnUndo) btnUndo.disabled = oaqState.history.length === 0 || state.gameMode === 'online';
+    }
+
+    function applyAutoScreenOrientation(gameType) {
+      if (gameType === 'o-an-quan') {
+        document.body.classList.add('oaq-auto-landscape');
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } else {
+        document.body.classList.remove('oaq-auto-landscape');
+        if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+          try { screen.orientation.unlock(); } catch (_) {}
+        }
+      }
+      updateStatusNoticeMarquee();
+    }
+
+    function selectActiveGame(gameType) {
+      activeGameType = gameType;
+      const launcher = document.getElementById('gameLauncherModal');
+      if (launcher) launcher.classList.add('hidden');
+
+      const cgWrap = document.getElementById('coGanhBoardWrapper');
+      const oaqWrap = document.getElementById('oaqBoardWrapper');
+      const btnMo = document.getElementById('btnToggleMoAction');
+      const titleEl = document.getElementById('appHeaderTitle');
+
+      if (gameType === 'o-an-quan') {
+        if (cgWrap) cgWrap.classList.add('hidden');
+        if (oaqWrap) {
+          oaqWrap.classList.remove('hidden');
+          oaqWrap.classList.add('flex');
+        }
+        if (btnMo) btnMo.classList.add('hidden');
+        if (titleEl) titleEl.textContent = 'Ô Ăn Quan';
+        applyAutoScreenOrientation('o-an-quan');
+        oaqStartNewGame(true);
+      } else {
+        if (oaqWrap) {
+          oaqWrap.classList.add('hidden');
+          oaqWrap.classList.remove('flex');
+        }
+        if (cgWrap) cgWrap.classList.remove('hidden');
+        if (btnMo && state.enforceMoRule) btnMo.classList.remove('hidden');
+        if (titleEl) titleEl.textContent = 'Cờ Gánh';
+        applyAutoScreenOrientation('co-ganh');
+        renderBoard();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const btnCG = document.getElementById('btnLaunchCoGanh');
+      const btnOAQ = document.getElementById('btnLaunchOAnQuan');
+      const btnSwitch = document.getElementById('btnSwitchGame');
+      const launcher = document.getElementById('gameLauncherModal');
+
+      if (btnCG) btnCG.addEventListener('click', () => selectActiveGame('co-ganh'));
+      if (btnOAQ) btnOAQ.addEventListener('click', () => selectActiveGame('o-an-quan'));
+      if (btnSwitch && launcher) {
+        btnSwitch.addEventListener('click', () => {
+          SoundFX.playSelect();
+          applyAutoScreenOrientation('co-ganh');
+          launcher.classList.remove('hidden');
+        });
+      }
+
+      // Nút chọn hướng rải sỏi Ô Ăn Quan
+      const btnUp = document.getElementById('btnOaqDirUp');
+      const btnDown = document.getElementById('btnOaqDirDown');
+      const btnCancel = document.getElementById('btnOaqCancelSelect');
+      if (btnUp) {
+        btnUp.addEventListener('click', () => {
+          if (oaqState.selectedPit === null) return;
+          const dir = oaqState.selectedPit >= 7 ? 1 : -1;
+          oaqExecuteMove(oaqState.selectedPit, dir);
+        });
+      }
+      if (btnDown) {
+        btnDown.addEventListener('click', () => {
+          if (oaqState.selectedPit === null) return;
+          const dir = oaqState.selectedPit >= 7 ? -1 : 1;
+          oaqExecuteMove(oaqState.selectedPit, dir);
+        });
+      }
+      if (btnCancel) {
+        btnCancel.addEventListener('click', () => {
+          oaqState.selectedPit = null;
+          oaqHideDirBar();
+          oaqRender();
+        });
+      }
+
+      // Điều hướng nút Ván mới / Đi lại / Chơi lại khi đang ở Ô Ăn Quan
+      const btnNew = document.getElementById('btnNewGame');
+      const btnPlayAgain = document.getElementById('btnPlayAgain');
+      const btnUndo = document.getElementById('btnUndo');
+      if (btnNew) {
+        btnNew.addEventListener('click', () => {
+          if (activeGameType === 'o-an-quan') oaqStartNewGame();
+        }, true);
+      }
+      if (btnPlayAgain) {
+        btnPlayAgain.addEventListener('click', () => {
+          if (activeGameType === 'o-an-quan') oaqStartNewGame();
+        }, true);
+      }
+      if (btnUndo) {
+        btnUndo.addEventListener('click', () => {
+          if (activeGameType === 'o-an-quan' && oaqState.history.length > 0 && state.gameMode !== 'online') {
+            const snap = oaqState.history.pop();
+            oaqState.pits = snap.pits;
+            oaqState.turn = snap.turn;
+            oaqState.scores = snap.scores;
+            oaqState.moveLogs = snap.moveLogs;
+            oaqState.selectedPit = null;
+            oaqState.gameOver = false;
+            oaqHideDirBar();
+            oaqRender();
+          }
+        }, true);
+      }
+    });
+  </script>
+
 </body>
 </html>
