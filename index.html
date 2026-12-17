@@ -762,29 +762,35 @@
     .pebble {
       position: absolute;
       display: block;
-      box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.38), inset 2px 2px 3px rgba(255, 255, 255, 0.35), 0 1.5px 2px rgba(0, 0, 0, 0.42);
+      box-shadow:
+        inset -2px -2.5px 3.5px rgba(0, 0, 0, 0.38),
+        inset 2px 2px 3.5px rgba(255, 255, 255, 0.45),
+        0 2px 3px rgba(0, 0, 0, 0.42);
       flex-shrink: 0;
     }
 
     .pebble-dan {
       width: 12px;
       height: 10px;
-      background: linear-gradient(140deg, #f3f4f6 0%, #9ca3af 55%, #4b5563 100%);
-      border: 0.5px solid rgba(31, 41, 55, 0.65);
+      background: radial-gradient(circle at 32% 28%, #f8fafc 0%, #cbd5e1 38%, #64748b 78%, #334155 100%);
+      border: none;
     }
 
     .pebble-dan.tone-warm {
-      background: linear-gradient(140deg, #fef3c7 0%, #d6c29f 55%, #7c6850 100%);
+      background: radial-gradient(circle at 32% 28%, #fffbeb 0%, #e7d5b5 40%, #a88f6c 80%, #5c4b34 100%);
     }
 
     .pebble-dan.tone-slate {
-      background: linear-gradient(140deg, #e0f2fe 0%, #94a3b8 55%, #334155 100%);
+      background: radial-gradient(circle at 32% 28%, #f0f9ff 0%, #bae6fd 35%, #64748b 78%, #1e293b 100%);
     }
 
     .pebble-quan {
-      background: linear-gradient(145deg, #f5e6cc 0%, #b89f78 48%, #5e4b32 100%);
-      border: 1px solid rgba(254, 243, 199, 0.72);
-      box-shadow: inset -2px -3px 5px rgba(0, 0, 0, 0.42), inset 2px 2px 4px rgba(255, 250, 235, 0.45), 0 2px 5px rgba(0, 0, 0, 0.48);
+      background: radial-gradient(circle at 32% 28%, #fef9c3 0%, #facc15 32%, #eab308 62%, #a16207 100%);
+      border: none;
+      box-shadow:
+        inset -3px -4px 7px rgba(113, 63, 18, 0.55),
+        inset 3px 3px 6px rgba(254, 249, 195, 0.85),
+        0 4px 10px rgba(0, 0, 0, 0.52);
     }
 
     .oaq-count-badge {
@@ -800,11 +806,6 @@
       border-radius: 9999px;
       border: 1px solid rgba(251, 191, 36, 0.45);
       pointer-events: none;
-    }
-
-    @keyframes handBob {
-      0%, 100% { transform: translate(-50%, 0) scale(1); }
-      50% { transform: translate(-50%, -4px) scale(1.1); }
     }
 
     .oaq-hand-badge {
@@ -826,7 +827,28 @@
       line-height: 1.15;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
       pointer-events: none;
-      animation: handBob 0.36s ease-in-out infinite;
+      transition: all 0.25s ease;
+    }
+
+    .oaq-floating-hand {
+      position: fixed;
+      z-index: 90;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid #fde047;
+      color: #fef08a;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.15;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      opacity: 0;
     }
 
     .oaq-side-label {
@@ -4807,7 +4829,7 @@
       pits[cur].dan = 0;
 
       if (hand <= 0) return null;
-      steps.push({ type: 'pick', pitIdx: cur, hand, delay: 420 });
+      steps.push({ type: 'pick', pitIdx: cur, hand, delay: 650 });
 
       let safety = 0;
       while (safety < 200) {
@@ -4816,7 +4838,7 @@
           cur = (cur + dir + 12) % 12;
           pits[cur].dan += 1;
           hand -= 1;
-          steps.push({ type: 'drop', pitIdx: cur, hand, delay: 420 });
+          steps.push({ type: 'drop', pitIdx: cur, hand, delay: 620 });
         }
 
         if (cur === 0 || cur === 6) {
@@ -4830,7 +4852,7 @@
           hand = nextPit.dan;
           nextPit.dan = 0;
           cur = nextIdx;
-          steps.push({ type: 'pick', pitIdx: cur, hand, delay: 480 });
+          steps.push({ type: 'pick', pitIdx: cur, hand, delay: 700 });
           continue;
         }
 
@@ -4846,7 +4868,7 @@
               quanGained += eQuan;
               eatPit.dan = 0;
               eatPit.quan = 0;
-              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, quanDelta: eQuan, delay: 500 });
+              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, quanDelta: eQuan, delay: 750 });
               const afterEatIdx = (eatIdx + dir + 12) % 12;
               if (oaqPitPoints(pits[afterEatIdx]) === 0) {
                 emptyIdx = afterEatIdx;
@@ -5059,12 +5081,12 @@
         const s3 = oaqPseudoRand(pitIdx * 167 + i * 29 + 11);
         const s4 = oaqPseudoRand(pitIdx * 197 + i * 31 + 13);
         const shape = OAQ_STONE_SHAPES[Math.floor(s3 * OAQ_STONE_SHAPES.length)];
-        const baseW = isLandscapeLayout ? 17 : 22;
-        const baseH = isLandscapeLayout ? 13 : 17;
-        const w = Math.round(baseW + s1 * 5);
-        const h = Math.round(baseH + s2 * 4);
-        const topPct = Math.round(18 + s2 * 52);
-        const leftPct = Math.round(16 + s1 * 62);
+        const baseW = isLandscapeLayout ? 29 : 38;
+        const baseH = isLandscapeLayout ? 23 : 30;
+        const w = Math.round(baseW + s1 * 6);
+        const h = Math.round(baseH + s2 * 5);
+        const topPct = Math.round(28 + s2 * 34);
+        const leftPct = Math.round(30 + s1 * 38);
         const rot = Math.round((s4 - 0.5) * 65);
         html.push(
           `<span class="pebble pebble-quan" style="width:${w}px;height:${h}px;top:${topPct}%;left:${leftPct}%;border-radius:${shape};transform:translate(-50%,-50%) rotate(${rot}deg);"></span>`
