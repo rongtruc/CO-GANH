@@ -669,17 +669,17 @@
 
     .oaq-pit {
       position: relative;
-      border-radius: 1rem;
+      border-radius: 0.9rem;
       background:
         radial-gradient(circle at 35% 30%, rgba(255, 240, 210, 0.34), rgba(154, 101, 45, 0.42)),
         #d7ad73;
-      border: 2px solid #593315;
-      box-shadow: inset 0 5px 12px rgba(45, 24, 8, 0.55), 0 1px 0 rgba(255, 232, 195, 0.25);
+      border: 1px solid rgba(89, 51, 21, 0.65);
+      box-shadow: inset 0 4px 10px rgba(45, 24, 8, 0.5), 0 1px 0 rgba(255, 232, 195, 0.2);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.28rem;
+      padding: 0.25rem;
       overflow: hidden;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
@@ -687,11 +687,11 @@
     .oaq-pit.oaq-quan {
       height: 15.5%;
       min-height: 68px;
-      border-radius: 2rem;
+      border-radius: 1.85rem;
       background:
         radial-gradient(circle at 50% 30%, rgba(255, 244, 218, 0.4), rgba(138, 86, 36, 0.48)),
         #cfa163;
-      border: 2.5px solid #6b3d17;
+      border: 1.25px solid rgba(107, 61, 23, 0.72);
     }
 
     .oaq-pit.oaq-playable {
@@ -716,21 +716,15 @@
     .oaq-pebble-area {
       position: relative;
       width: 100%;
+      height: 100%;
       flex: 1;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      align-content: center;
-      gap: 2px;
-      padding: 2px;
       pointer-events: none;
     }
 
     .pebble {
-      display: inline-block;
-      border-radius: 58% 42% 48% 52% / 46% 56% 44% 54%;
-      box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.35), inset 2px 2px 3px rgba(255, 255, 255, 0.35), 0 1.5px 2px rgba(0, 0, 0, 0.42);
+      position: absolute;
+      display: block;
+      box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.38), inset 2px 2px 3px rgba(255, 255, 255, 0.35), 0 1.5px 2px rgba(0, 0, 0, 0.42);
       flex-shrink: 0;
     }
 
@@ -750,12 +744,9 @@
     }
 
     .pebble-quan {
-      width: 34px;
-      height: 27px;
-      border-radius: 54% 46% 44% 56% / 52% 44% 56% 48%;
-      background: linear-gradient(140deg, #fde68a 0%, #d97706 48%, #78350f 100%);
-      border: 1.5px solid #fef3c7;
-      box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.45), inset 3px 3px 6px rgba(255, 255, 255, 0.5), 0 4px 8px rgba(0, 0, 0, 0.5);
+      background: linear-gradient(145deg, #f5e6cc 0%, #b89f78 48%, #5e4b32 100%);
+      border: 1px solid rgba(254, 243, 199, 0.72);
+      box-shadow: inset -2px -3px 5px rgba(0, 0, 0, 0.42), inset 2px 2px 4px rgba(255, 250, 235, 0.45), 0 2px 5px rgba(0, 0, 0, 0.48);
     }
 
     .oaq-count-badge {
@@ -878,17 +869,7 @@
       min-width: 68px !important;
       height: 100% !important;
       min-height: 0 !important;
-      border-radius: 2rem !important;
-    }
-
-    body.oaq-auto-landscape .pebble-quan {
-      width: 18px !important;
-      height: 15px !important;
-    }
-
-    body.oaq-auto-landscape .pebble-dan {
-      width: 9px !important;
-      height: 7px !important;
+      border-radius: 1.85rem !important;
     }
 
     body.oaq-auto-landscape footer {
@@ -1306,7 +1287,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v34 (Cài Đặt Theo Ô Ăn Quan & Xác Nhận Đổi Trò Chơi Online)</strong>
+            Phiên bản: <strong class="text-amber-200">v35 (Sỏi Ô Ăn Quan Ngẫu Nhiên, Viền Mảnh & Bỏ Nhãn Ô)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -4572,15 +4553,61 @@
       }
     }
 
-    function oaqBuildPebblesHTML(pit) {
+    function oaqPseudoRand(seed) {
+      const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    const OAQ_STONE_SHAPES = [
+      '62% 38% 46% 54% / 52% 44% 56% 48%',
+      '44% 56% 63% 37% / 48% 61% 39% 52%',
+      '55% 45% 38% 62% / 41% 57% 43% 59%',
+      '47% 53% 58% 42% / 60% 39% 61% 40%',
+      '66% 34% 52% 48% / 45% 53% 47% 55%'
+    ];
+
+    function oaqBuildPebblesHTML(pit, pitIdx = 0) {
       const html = [];
+      const isLandscapeLayout = document.body.classList.contains('oaq-auto-landscape');
+
       for (let i = 0; i < pit.quan; i++) {
-        html.push('<span class="pebble pebble-quan"></span>');
+        const s1 = oaqPseudoRand(pitIdx * 101 + i * 17 + 3);
+        const s2 = oaqPseudoRand(pitIdx * 131 + i * 23 + 7);
+        const s3 = oaqPseudoRand(pitIdx * 167 + i * 29 + 11);
+        const s4 = oaqPseudoRand(pitIdx * 197 + i * 31 + 13);
+        const shape = OAQ_STONE_SHAPES[Math.floor(s3 * OAQ_STONE_SHAPES.length)];
+        const baseW = isLandscapeLayout ? 17 : 22;
+        const baseH = isLandscapeLayout ? 13 : 17;
+        const w = Math.round(baseW + s1 * 5);
+        const h = Math.round(baseH + s2 * 4);
+        const topPct = Math.round(18 + s2 * 52);
+        const leftPct = Math.round(16 + s1 * 62);
+        const rot = Math.round((s4 - 0.5) * 65);
+        html.push(
+          `<span class="pebble pebble-quan" style="width:${w}px;height:${h}px;top:${topPct}%;left:${leftPct}%;border-radius:${shape};transform:translate(-50%,-50%) rotate(${rot}deg);"></span>`
+        );
       }
+
       const tones = ['', 'tone-warm', 'tone-slate'];
       const displayCount = Math.min(pit.dan, 24);
       for (let i = 0; i < displayCount; i++) {
-        html.push(`<span class="pebble pebble-dan ${tones[i % 3]}"></span>`);
+        const r1 = oaqPseudoRand(pitIdx * 211 + i * 37 + 19);
+        const r2 = oaqPseudoRand(pitIdx * 241 + i * 41 + 23);
+        const r3 = oaqPseudoRand(pitIdx * 269 + i * 43 + 29);
+        const r4 = oaqPseudoRand(pitIdx * 293 + i * 47 + 31);
+        const r5 = oaqPseudoRand(pitIdx * 313 + i * 53 + 37);
+        const shape = OAQ_STONE_SHAPES[Math.floor(r3 * OAQ_STONE_SHAPES.length)];
+        const tone = tones[Math.floor(r4 * tones.length)];
+        const baseW = isLandscapeLayout ? 8 : 11;
+        const baseH = isLandscapeLayout ? 6.5 : 9;
+        const w = Math.round(baseW + r1 * 4);
+        const h = Math.round(baseH + r2 * 3.5);
+        const topPct = Math.round(16 + r2 * 64);
+        const leftPct = Math.round(14 + r1 * 68);
+        const rot = Math.round((r5 - 0.5) * 80);
+        html.push(
+          `<span class="pebble pebble-dan ${tone}" style="width:${w}px;height:${h}px;top:${topPct}%;left:${leftPct}%;border-radius:${shape};transform:translate(-50%,-50%) rotate(${rot}deg);"></span>`
+        );
       }
       return html.join('');
     }
@@ -4602,7 +4629,7 @@
         return playableSet.has(idx) && oaqState.pits[idx].dan > 0;
       };
 
-      const renderPitDiv = (idx, extraCls = '', label = '') => {
+      const renderPitDiv = (idx, extraCls = '') => {
         const pit = oaqState.pits[idx];
         const pts = oaqPitPoints(pit);
         const cls = ['oaq-pit'];
@@ -4612,8 +4639,7 @@
         if (oaqState.lastPit === idx) cls.push('oaq-last-active');
         return `
           <div class="${cls.join(' ')}" data-oaq-pit="${idx}">
-            ${label ? `<span class="oaq-side-label">${label}</span>` : ''}
-            <div class="oaq-pebble-area">${oaqBuildPebblesHTML(pit)}</div>
+            <div class="oaq-pebble-area">${oaqBuildPebblesHTML(pit, idx)}</div>
             <span class="oaq-count-badge">${pts}</span>
           </div>
         `;
@@ -4622,29 +4648,27 @@
       const isLandscapeLayout = document.body.classList.contains('oaq-auto-landscape');
       let midHtml = '';
       if (isLandscapeLayout) {
-        // Bàn ngang theo chiều dài màn hình: hàng trên là Đối thủ, hàng dưới là Bạn
         const topRow = isFlipped ? [11, 10, 9, 8, 7] : [1, 2, 3, 4, 5];
         const botRow = isFlipped ? [1, 2, 3, 4, 5] : [11, 10, 9, 8, 7];
         for (let c = 0; c < 5; c++) {
-          midHtml += renderPitDiv(topRow[c], '', c === 2 ? 'Đối thủ' : '');
+          midHtml += renderPitDiv(topRow[c], '');
         }
         for (let c = 0; c < 5; c++) {
-          midHtml += renderPitDiv(botRow[c], '', c === 2 ? 'Bạn' : '');
+          midHtml += renderPitDiv(botRow[c], '');
         }
       } else {
-        // Hàng dọc 5x2 ở giữa: cột trái (ô của bạn: 11->7), cột phải (ô đối thủ: 1->5)
         const leftOrder = isFlipped ? [1, 2, 3, 4, 5] : [11, 10, 9, 8, 7];
         const rightOrder = isFlipped ? [11, 10, 9, 8, 7] : [1, 2, 3, 4, 5];
         for (let r = 0; r < 5; r++) {
-          midHtml += renderPitDiv(leftOrder[r], '', r === 2 ? 'Bạn' : '');
-          midHtml += renderPitDiv(rightOrder[r], '', r === 2 ? 'Đối thủ' : '');
+          midHtml += renderPitDiv(leftOrder[r], '');
+          midHtml += renderPitDiv(rightOrder[r], '');
         }
       }
 
       container.innerHTML =
-        renderPitDiv(topQuanIdx, 'oaq-quan', 'QUAN') +
+        renderPitDiv(topQuanIdx, 'oaq-quan') +
         `<div class="oaq-middle-grid">${midHtml}</div>` +
-        renderPitDiv(botQuanIdx, 'oaq-quan', 'QUAN');
+        renderPitDiv(botQuanIdx, 'oaq-quan');
 
       container.querySelectorAll('[data-oaq-pit]').forEach((el) => {
         el.addEventListener('click', () => {
