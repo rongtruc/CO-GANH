@@ -647,11 +647,15 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 0.45rem;
-      padding: 0.65rem;
-      border-radius: 1.75rem;
-      background: linear-gradient(145deg, #6e421d, #44250c);
-      border: 2px solid #8a5629;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.68), inset 0 2px 3px rgba(255, 224, 178, 0.25);
+      padding: 0.7rem;
+      border-radius: 1.85rem;
+      background:
+        linear-gradient(145deg, rgba(145, 92, 42, 0.96), rgba(86, 49, 18, 0.98));
+      border: 2px solid #9c632e;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.7),
+        inset 0 2px 4px rgba(255, 228, 184, 0.28),
+        inset 0 -3px 7px rgba(34, 17, 5, 0.65);
     }
 
     body.has-chat-panel .oaq-board-stage {
@@ -663,74 +667,42 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-template-rows: repeat(5, 1fr);
-      gap: 0.42rem;
+      gap: 0.44rem;
       min-height: 0;
     }
 
     .oaq-pit {
       position: relative;
-      border-radius: 0.92rem;
+      border-radius: 0.95rem;
       background:
-        radial-gradient(circle at 35% 30%, rgba(255, 240, 210, 0.34), rgba(154, 101, 45, 0.42)),
-        #d7ad73;
+        radial-gradient(circle at 50% 42%, rgba(255, 244, 220, 0.26) 0%, rgba(164, 111, 51, 0.34) 68%, rgba(112, 69, 25, 0.52) 100%),
+        #cfa266;
       border: none !important;
       outline: none !important;
-      box-shadow: inset 0 4px 10px rgba(45, 24, 8, 0.48);
+      box-shadow:
+        inset 0 5px 12px rgba(42, 21, 6, 0.56),
+        inset 0 -2px 5px rgba(255, 229, 186, 0.22),
+        0 1px 0 rgba(255, 232, 192, 0.22);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 0.25rem;
       overflow: hidden;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-
-    .oaq-pit::before {
-      content: "";
-      position: absolute;
-      inset: 1px;
-      border-radius: 0.88rem;
-      border: 1.4px dashed rgba(255, 248, 226, 0.68);
-      pointer-events: none;
-      z-index: 2;
-      filter: blur(0.35px);
-      opacity: 0.86;
-    }
-
-    .oaq-pit::after {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      border-radius: 0.85rem;
-      border: 1px dotted rgba(255, 252, 240, 0.55);
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0.72;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
     .oaq-pit.oaq-quan {
       height: 15.5%;
       min-height: 68px;
-      border-radius: 1.85rem;
+      border-radius: 1.9rem;
       background:
-        radial-gradient(circle at 50% 30%, rgba(255, 244, 218, 0.4), rgba(138, 86, 36, 0.48)),
-        #cfa163;
-      border: none;
-    }
-
-    .oaq-pit.oaq-quan::before {
-      inset: 1.5px;
-      border-radius: 1.8rem;
-      border: 1.6px dashed rgba(255, 249, 230, 0.74);
-      filter: blur(0.35px);
-      opacity: 0.9;
-    }
-
-    .oaq-pit.oaq-quan::after {
-      inset: 3px;
-      border-radius: 1.75rem;
-      border: 1.1px dotted rgba(255, 252, 242, 0.6);
-      opacity: 0.75;
+        radial-gradient(circle at 50% 38%, rgba(255, 246, 224, 0.3) 0%, rgba(152, 99, 43, 0.4) 72%, rgba(96, 57, 19, 0.58) 100%),
+        #c69759;
+      box-shadow:
+        inset 0 6px 14px rgba(38, 19, 5, 0.6),
+        inset 0 -2px 6px rgba(255, 231, 190, 0.24),
+        0 1px 0 rgba(255, 232, 192, 0.24);
     }
 
     .oaq-pit.oaq-playable {
@@ -738,13 +710,16 @@
     }
 
     .oaq-pit.oaq-playable:hover {
-      border: none !important;
-      box-shadow: inset 0 4px 10px rgba(45, 24, 8, 0.45), 0 0 10px rgba(251, 191, 36, 0.4);
+      box-shadow:
+        inset 0 5px 12px rgba(42, 21, 6, 0.5),
+        0 0 12px rgba(251, 191, 36, 0.45);
     }
 
     .oaq-pit.oaq-selected {
-      border-color: #60a5fa !important;
-      box-shadow: inset 0 4px 10px rgba(30, 58, 138, 0.35), 0 0 16px rgba(96, 165, 250, 0.78) !important;
+      box-shadow:
+        inset 0 5px 12px rgba(30, 58, 138, 0.38),
+        0 0 0 2px #60a5fa,
+        0 0 16px rgba(96, 165, 250, 0.75) !important;
       transform: scale(1.02);
     }
 
@@ -763,35 +738,46 @@
     .pebble {
       position: absolute;
       display: block;
+      overflow: hidden;
       box-shadow:
-        inset -2px -2.5px 3.5px rgba(0, 0, 0, 0.38),
-        inset 2px 2px 3.5px rgba(255, 255, 255, 0.45),
-        0 2px 3px rgba(0, 0, 0, 0.42);
+        inset -2.5px -3px 4px rgba(48, 28, 10, 0.42),
+        inset 2px 2.5px 3.5px rgba(255, 250, 238, 0.55),
+        0 2.5px 4px rgba(28, 14, 4, 0.45);
       flex-shrink: 0;
+    }
+
+    .pebble::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at 26% 24%, rgba(255, 255, 255, 0.45) 0%, transparent 42%),
+        linear-gradient(125deg, transparent 42%, rgba(154, 72, 42, 0.22) 48%, transparent 55%),
+        radial-gradient(circle at 74% 68%, rgba(68, 56, 44, 0.24) 0%, transparent 45%);
+      pointer-events: none;
     }
 
     .pebble-dan {
       width: 12px;
       height: 10px;
-      background: radial-gradient(circle at 32% 28%, #f8fafc 0%, #cbd5e1 38%, #64748b 78%, #334155 100%);
-      border: none;
+      background: radial-gradient(circle at 34% 28%, #f4ede0 0%, #d4be9c 45%, #9c7e58 82%, #6b5235 100%);
     }
 
     .pebble-dan.tone-warm {
-      background: radial-gradient(circle at 32% 28%, #fffbeb 0%, #e7d5b5 40%, #a88f6c 80%, #5c4b34 100%);
+      background: radial-gradient(circle at 34% 28%, #faefe0 0%, #dfc298 46%, #a98354 84%, #725430 100%);
     }
 
     .pebble-dan.tone-slate {
-      background: radial-gradient(circle at 32% 28%, #f0f9ff 0%, #bae6fd 35%, #64748b 78%, #1e293b 100%);
+      background: radial-gradient(circle at 34% 28%, #f5f3ee 0%, #cbc5ba 46%, #888277 84%, #524e46 100%);
     }
 
     .pebble-quan {
-      background: radial-gradient(circle at 32% 28%, #fef9c3 0%, #facc15 32%, #eab308 62%, #a16207 100%);
-      border: none;
+      background: radial-gradient(circle at 34% 26%, #fef6d8 0%, #e8c37d 38%, #c59648 74%, #875e22 100%);
       box-shadow:
-        inset -3px -4px 7px rgba(113, 63, 18, 0.55),
-        inset 3px 3px 6px rgba(254, 249, 195, 0.85),
-        0 4px 10px rgba(0, 0, 0, 0.52);
+        inset -3.5px -4.5px 7px rgba(78, 48, 12, 0.56),
+        inset 3px 3.5px 6px rgba(255, 250, 230, 0.82),
+        0 4px 10px rgba(26, 13, 3, 0.55);
     }
 
     .oaq-count-badge {
@@ -5063,11 +5049,11 @@
     }
 
     const OAQ_STONE_SHAPES = [
-      '62% 38% 46% 54% / 52% 44% 56% 48%',
-      '44% 56% 63% 37% / 48% 61% 39% 52%',
-      '55% 45% 38% 62% / 41% 57% 43% 59%',
-      '47% 53% 58% 42% / 60% 39% 61% 40%',
-      '66% 34% 52% 48% / 45% 53% 47% 55%'
+      '62% 38% 48% 52% / 54% 46% 54% 46%',
+      '46% 54% 60% 40% / 48% 58% 42% 52%',
+      '56% 44% 40% 60% / 43% 56% 44% 57%',
+      '48% 52% 56% 44% / 58% 41% 59% 42%',
+      '64% 36% 50% 50% / 46% 52% 48% 54%'
     ];
 
     function oaqBuildPebblesHTML(pit, pitIdx = 0) {
@@ -5080,13 +5066,13 @@
         const s3 = oaqPseudoRand(pitIdx * 167 + i * 29 + 11);
         const s4 = oaqPseudoRand(pitIdx * 197 + i * 31 + 13);
         const shape = OAQ_STONE_SHAPES[Math.floor(s3 * OAQ_STONE_SHAPES.length)];
-        const baseW = isLandscapeLayout ? 29 : 38;
-        const baseH = isLandscapeLayout ? 23 : 30;
+        const baseW = isLandscapeLayout ? 30 : 40;
+        const baseH = isLandscapeLayout ? 23 : 31;
         const w = Math.round(baseW + s1 * 6);
         const h = Math.round(baseH + s2 * 5);
         const topPct = Math.round(28 + s2 * 34);
         const leftPct = Math.round(30 + s1 * 38);
-        const rot = Math.round((s4 - 0.5) * 65);
+        const rot = Math.round((s4 - 0.5) * 55);
         html.push(
           `<span class="pebble pebble-quan" style="width:${w}px;height:${h}px;top:${topPct}%;left:${leftPct}%;border-radius:${shape};transform:translate(-50%,-50%) rotate(${rot}deg);"></span>`
         );
@@ -5102,13 +5088,13 @@
         const r5 = oaqPseudoRand(pitIdx * 313 + i * 53 + 37);
         const shape = OAQ_STONE_SHAPES[Math.floor(r3 * OAQ_STONE_SHAPES.length)];
         const tone = tones[Math.floor(r4 * tones.length)];
-        const baseW = isLandscapeLayout ? 8 : 11;
-        const baseH = isLandscapeLayout ? 6.5 : 9;
+        const baseW = isLandscapeLayout ? 9 : 12;
+        const baseH = isLandscapeLayout ? 7 : 9.5;
         const w = Math.round(baseW + r1 * 4);
         const h = Math.round(baseH + r2 * 3.5);
         const topPct = Math.round(16 + r2 * 64);
         const leftPct = Math.round(14 + r1 * 68);
-        const rot = Math.round((r5 - 0.5) * 80);
+        const rot = Math.round((r5 - 0.5) * 70);
         html.push(
           `<span class="pebble pebble-dan ${tone}" style="width:${w}px;height:${h}px;top:${topPct}%;left:${leftPct}%;border-radius:${shape};transform:translate(-50%,-50%) rotate(${rot}deg);"></span>`
         );

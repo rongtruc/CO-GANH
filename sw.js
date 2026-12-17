@@ -1,4 +1,4 @@
-const CACHE_NAME = 'co-ganh-v54';
+const CACHE_NAME = 'co-ganh-v55';
 const CORE_ASSETS = [
   './',
   './index.html'
