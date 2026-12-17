@@ -467,7 +467,7 @@ function renderOaqBoard() {
     }
   }
   updateOaqActionBar();
-  updateHUD();
+  if (typeof updateHUD === 'function') updateHUD();
 }
 
 function startNewOaqGame() {
