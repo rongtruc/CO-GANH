@@ -1098,27 +1098,78 @@
 
   <!-- Các modal cơ bản -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="parchment-panel max-w-md w-full rounded-3xl p-5 space-y-3">
+    <div class="parchment-panel max-w-md w-full rounded-3xl p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-amber-500/25 pb-2">
-        <h2 class="font-bold text-amber-200">Cài đặt</h2>
-        <button id="btnCloseSettings" type="button" class="px-2 py-1 rounded bg-stone-800 text-amber-200">✕</button>
+        <h2 class="font-serif-vn text-lg font-bold text-amber-200">Cài đặt &amp; Lịch sử</h2>
+        <button id="btnCloseSettings" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 text-amber-200 text-xs font-bold">✕</button>
       </div>
-      <div class="flex gap-2">
-        <button id="quickModeAI" type="button" class="flex-1 py-2 rounded-lg bg-amber-600 text-stone-950 font-bold text-xs">🤖 Đấu Máy</button>
-        <button id="quickModePvP" type="button" class="flex-1 py-2 rounded-lg bg-stone-800 text-amber-200 text-xs">👥 2 Người</button>
-        <button id="quickModeOnline" type="button" class="flex-1 py-2 rounded-lg bg-stone-800 text-amber-200 text-xs">🌐 Online</button>
-      </div>
-      <div id="oaqFormationField" class="hidden">
-        <div class="text-xs text-amber-200/80 mb-1">Số sỏi/ô dân (tối thiểu 5)</div>
-        <div class="flex items-center justify-between bg-stone-900 rounded-xl p-2 border border-amber-500/30">
-          <button id="btnOaqStoneMinus" type="button" class="w-8 h-8 rounded bg-stone-800 text-amber-200 font-bold">−</button>
-          <span id="oaqStoneCountValue" class="font-extrabold text-amber-200">5</span>
-          <button id="btnOaqStonePlus" type="button" class="w-8 h-8 rounded bg-amber-600 text-stone-950 font-bold">+</button>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-amber-200/80">Chế độ chơi</div>
+        <div class="flex gap-2">
+          <button id="quickModeAI" type="button" class="flex-1 py-2 rounded-xl bg-amber-600 text-stone-950 font-bold text-xs">🤖 Đấu Máy</button>
+          <button id="quickModePvP" type="button" class="flex-1 py-2 rounded-xl bg-stone-800 text-amber-200 text-xs font-semibold">👥 2 Người</button>
+          <button id="quickModeOnline" type="button" class="flex-1 py-2 rounded-xl bg-stone-800 text-amber-200 text-xs font-semibold">🌐 Online</button>
         </div>
       </div>
-      <div id="moveHistoryList" class="max-h-32 overflow-y-auto text-xs bg-stone-950/50 p-2 rounded-xl space-y-1"></div>
-      <div class="flex justify-end">
-        <button id="btnDoneSettings" type="button" class="px-4 py-2 rounded-xl bg-amber-600 text-stone-950 font-bold text-xs">Quay lại bàn cờ</button>
+
+      <div id="coGanhOptionsBox" class="space-y-2.5 bg-stone-950/45 p-3 rounded-2xl border border-amber-500/20">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-amber-100/90 font-medium">Độ khó Máy</span>
+          <select id="selectAiDifficulty" class="bg-stone-800 text-amber-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-amber-500/30 focus:outline-none focus:border-amber-400">
+            <option value="easy">Dễ</option>
+            <option value="medium">Vừa</option>
+            <option value="ai-hard" selected>Cao thủ</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-amber-100/90 font-medium">Thế trận xuất phát</span>
+          <select id="selectFormation" class="bg-stone-800 text-amber-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-amber-500/30 focus:outline-none focus:border-amber-400">
+            <option value="symmetric" selected>Đối xứng chuẩn</option>
+            <option value="flank">Tập trung hai cánh</option>
+          </select>
+        </div>
+        <label class="flex items-center justify-between gap-2 cursor-pointer pt-0.5">
+          <span class="text-xs text-amber-100/90 font-medium">Áp dụng luật Mở (nhử ăn)</span>
+          <input id="toggleMoRule" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+        </label>
+      </div>
+
+      <div id="oaqFormationField" class="hidden space-y-1.5 bg-stone-950/45 p-3 rounded-2xl border border-amber-500/20">
+        <div class="text-xs text-amber-200/85 font-medium">Số sỏi mỗi ô dân đầu ván (tối thiểu 5)</div>
+        <div class="flex items-center justify-between bg-stone-900 rounded-xl p-2 border border-amber-500/30">
+          <button id="btnOaqStoneMinus" type="button" class="w-8 h-8 rounded-lg bg-stone-800 text-amber-200 font-bold">−</button>
+          <span id="oaqStoneCountValue" class="font-extrabold text-amber-200">5</span>
+          <button id="btnOaqStonePlus" type="button" class="w-8 h-8 rounded-lg bg-amber-600 text-stone-950 font-bold">+</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between bg-stone-950/45 px-3 py-2.5 rounded-2xl border border-amber-500/20">
+        <span class="text-xs text-amber-100/90 font-medium">Âm thanh hiệu ứng</span>
+        <button id="btnToggleSound" type="button" class="px-3 py-1 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-xs font-bold">🔊 Bật</button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-amber-200/80">Lịch sử nước đi</div>
+        <div id="moveHistoryList" class="max-h-28 overflow-y-auto text-xs bg-stone-950/60 p-2.5 rounded-xl border border-amber-500/15 space-y-1"></div>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button id="btnOpenRules" type="button" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold border border-amber-500/30">📖 Luật chơi</button>
+        <button id="btnDoneSettings" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs">Quay lại bàn cờ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="parchment-panel max-w-md w-full rounded-3xl p-5 space-y-3 max-h-[88dvh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-amber-500/25 pb-2">
+        <h2 class="font-serif-vn text-lg font-bold text-amber-200">Luật Chơi Nhanh</h2>
+        <button id="btnCloseRules" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 text-amber-200 text-xs font-bold">✕</button>
+      </div>
+      <div id="rulesContent" class="text-xs text-amber-100/90 space-y-2 leading-relaxed"></div>
+      <div class="flex justify-end pt-1">
+        <button id="btnBackToSettingsFromRules" type="button" class="px-4 py-2 rounded-xl bg-amber-600 text-stone-950 font-bold text-xs">Đóng</button>
       </div>
     </div>
   </div>
@@ -2089,6 +2140,140 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('quickModeAI').addEventListener('click', () => setMode('ai-hard'));
     document.getElementById('quickModePvP').addEventListener('click', () => setMode('pvp'));
     document.getElementById('quickModeOnline').addEventListener('click', () => setMode('online'));
+
+
+    // Web Audio SoundFX
+    (function() {
+      let ctx = null;
+      function getCtx() {
+        if (!state.soundEnabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+      function tone(freq, dur = 0.08, type = 'sine', vol = 0.08, delay = 0) {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+      SoundFX.playSelect = () => tone(520, 0.06, 'triangle', 0.06);
+      SoundFX.playPebbleDrop = (idx = 0) => tone(360 + (idx % 6) * 45, 0.05, 'sine', 0.05, idx * 0.025);
+      SoundFX.playMove = () => { tone(320, 0.08, 'triangle', 0.08, 0); tone(440, 0.08, 'triangle', 0.07, 0.05); };
+      SoundFX.playInvalid = () => tone(180, 0.14, 'sawtooth', 0.05);
+      SoundFX.playCapture = () => { tone(523, 0.09, 'triangle', 0.09, 0); tone(659, 0.12, 'triangle', 0.09, 0.07); };
+      SoundFX.playMoAlert = () => { tone(587, 0.08, 'sine', 0.08, 0); tone(784, 0.11, 'sine', 0.08, 0.08); };
+      SoundFX.playWin = () => { tone(523, 0.1, 'triangle', 0.09, 0); tone(659, 0.1, 'triangle', 0.09, 0.1); tone(784, 0.18, 'triangle', 0.1, 0.2); };
+    })();
+
+    // Enhanced startNewGame supporting formation & moveLogs
+    const _origStartNewGame = startNewGame;
+    startNewGame = function() {
+      if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
+      state.board = Array.from({ length: 5 }, () => Array(5).fill(EMPTY));
+      if (state.formation === 'flank') {
+        // Tập trung hai cánh
+        [[0,0],[0,1],[0,3],[0,4],[1,0],[1,4],[2,0],[2,4]].forEach(([r,c]) => state.board[r][c] = RED);
+        [[4,0],[4,1],[4,3],[4,4],[3,0],[3,4],[2,4],[3,1]].forEach(([r,c]) => state.board[r][c] = BLUE);
+      } else {
+        for (let c = 0; c < 5; c++) state.board[0][c] = RED;
+        state.board[1][0] = RED; state.board[1][4] = RED; state.board[2][0] = RED;
+        for (let c = 0; c < 5; c++) state.board[4][c] = BLUE;
+        state.board[3][0] = BLUE; state.board[3][4] = BLUE; state.board[2][4] = BLUE;
+      }
+      state.turn = BLUE;
+      state.selected = null;
+      state.history = [];
+      state.moveLogs = [];
+      state.gameOver = false;
+      drawBoardGrid();
+      setStatusNotice('Sẵn sàng chơi.');
+      renderBoard();
+    };
+
+    const _origMoveCoGanh = moveCoGanh;
+    moveCoGanh = function(sr, sc, nr, nc) {
+      const p = state.turn;
+      _origMoveCoGanh(sr, sc, nr, nc);
+      state.moveLogs.push({
+        player: p,
+        text: `${p === BLUE ? 'Xanh' : 'Đỏ'}: (${sr+1},${sc+1}) → (${nr+1},${nc+1})`
+      });
+      if (state.gameOver) SoundFX.playWin();
+      else SoundFX.playMove();
+    };
+
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      document.getElementById('coGanhOptionsBox').classList.toggle('hidden', activeGameType !== 'co-ganh');
+      document.getElementById('oaqFormationField').classList.toggle('hidden', activeGameType !== 'o-an-quan');
+      const list = document.getElementById('moveHistoryList');
+      if (list) {
+        const logs = activeGameType === 'o-an-quan' ? oaqState.moveLogs : state.moveLogs;
+        list.innerHTML = logs.length
+          ? logs.slice(-20).map(l => `<div class="text-amber-100/85 py-0.5 border-b border-amber-500/10 last:border-none">${l.text}</div>`).join('')
+          : '<div class="text-amber-200/50">Chưa có nước đi nào.</div>';
+      }
+    });
+
+    document.getElementById('selectAiDifficulty').addEventListener('change', (e) => {
+      state.gameMode = e.target.value;
+      updateHUD();
+    });
+    document.getElementById('selectFormation').addEventListener('change', (e) => {
+      state.formation = e.target.value;
+      if (activeGameType === 'co-ganh') startNewGame();
+    });
+    document.getElementById('toggleMoRule').addEventListener('change', (e) => {
+      state.enforceMoRule = e.target.checked;
+      setStatusNotice(state.enforceMoRule ? 'Đã bật luật Mở.' : 'Đã tắt luật Mở.');
+    });
+    document.getElementById('btnToggleSound').addEventListener('click', (e) => {
+      state.soundEnabled = !state.soundEnabled;
+      e.currentTarget.textContent = state.soundEnabled ? '🔊 Bật' : '🔇 Tắt';
+      if (state.soundEnabled) SoundFX.playSelect();
+    });
+    document.getElementById('btnOpenRules').addEventListener('click', () => {
+      const box = document.getElementById('rulesContent');
+      if (box) {
+        if (activeGameType === 'o-an-quan') {
+          box.innerHTML = `
+            <p><strong>1. Mục tiêu:</strong> Tích lũy nhiều điểm nhất từ kho quân trữ và các con cờ Quan (mỗi con Quan tính 10 điểm, trừ nợ).</p>
+            <p><strong>2. Rải &amp; Ăn:</strong> Chọn ô dân bên mình và hướng rải (Trái/Phải). Nếu ô kế tiếp trống và ô sau đó có quân thì ăn quân ở ô sau đó.</p>
+            <p><strong>3. Hết hàng dân:</strong> Quân trữ ≥ 5 tự rải đều; 0 &lt; trữ &lt; 5 chọn 1 trong 2 ô sáng sát Quan; trữ = 0 sẽ vay 5 quân từ đối thủ.</p>
+          `;
+        } else {
+          box.innerHTML = `
+            <p><strong>1. Mục tiêu:</strong> Ăn hết quân của đối thủ trên bàn cờ 5×5.</p>
+            <p><strong>2. Di chuyển:</strong> Đi 1 bước theo đường nối (ngang, dọc, hoặc chéo tại các nút chéo).</p>
+            <p><strong>3. Gánh:</strong> Đi vào giữa 2 quân địch nằm đối xứng trên cùng một đường thẳng/chéo để thu phục cả 2 quân đó.</p>
+          `;
+        }
+      }
+      document.getElementById('rulesModal').classList.remove('hidden');
+      document.getElementById('rulesModal').classList.add('flex');
+    });
+    document.getElementById('btnCloseRules').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.add('hidden');
+      document.getElementById('rulesModal').classList.remove('flex');
+    });
+    document.getElementById('btnBackToSettingsFromRules').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.add('hidden');
+      document.getElementById('rulesModal').classList.remove('flex');
+    });
 
     // Khởi tạo màn hình chọn trò chơi
     window.addEventListener('DOMContentLoaded', () => {
