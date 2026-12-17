@@ -1226,8 +1226,13 @@
         <!-- Chi tiết cấp độ & thế xếp quân -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div id="aiDifficultyField">
-            <label for="selectGameMode" class="block text-xs font-semibold text-amber-200/80 mb-1">Bậc chơi Đấu Máy</label>
-            <select id="selectGameMode" class="w-full rounded-xl bg-stone-900/90 border border-amber-500/30 px-3 py-2 text-xs sm:text-sm text-amber-100 focus:outline-none focus:border-amber-400">
+            <div class="block text-xs font-semibold text-amber-200/80 mb-1">Bậc chơi Đấu Máy</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-950/80 border border-amber-500/25 text-xs font-semibold">
+              <button type="button" data-ai-diff="ai-easy" class="ai-diff-btn py-1.5 px-1.5 rounded-lg text-amber-200/80 hover:text-amber-100 transition whitespace-nowrap">Tập sự</button>
+              <button type="button" data-ai-diff="ai-hard" class="ai-diff-btn py-1.5 px-1.5 rounded-lg bg-amber-600 text-stone-950 transition whitespace-nowrap">Cao thủ</button>
+              <button type="button" data-ai-diff="ai-master" class="ai-diff-btn py-1.5 px-1.5 rounded-lg text-amber-200/80 hover:text-amber-100 transition whitespace-nowrap">Đại cao thủ</button>
+            </div>
+            <select id="selectGameMode" class="hidden" aria-hidden="true">
               <option value="ai-easy">Tập sự</option>
               <option value="ai-hard" selected>Cao thủ</option>
               <option value="ai-master">Đại cao thủ</option>
@@ -1326,7 +1331,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v38 (Xoay Trọn Vẹn Mọi Hộp Thoại & Tách Riêng Luật Chơi Từng Trò)</strong>
+            Phiên bản: <strong class="text-amber-200">v39 (Thay Dropdown Bậc Đấu Máy Bằng Nút Chọn Xoay Đồng Bộ)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -4105,8 +4110,31 @@
         renderBoard();
       });
 
-      document.getElementById('selectGameMode').addEventListener('change', (e) => {
+      const syncAiDiffButtons = (val) => {
+        const activeCls = 'ai-diff-btn py-1.5 px-1.5 rounded-lg bg-amber-600 text-stone-950 transition whitespace-nowrap';
+        const idleCls = 'ai-diff-btn py-1.5 px-1.5 rounded-lg text-amber-200/80 hover:text-amber-100 transition whitespace-nowrap';
+        document.querySelectorAll('.ai-diff-btn').forEach((btn) => {
+          btn.className = btn.getAttribute('data-ai-diff') === val ? activeCls : idleCls;
+        });
+      };
+      const selectGameModeEl = document.getElementById('selectGameMode');
+      document.querySelectorAll('.ai-diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextDiff = btn.getAttribute('data-ai-diff');
+          if (!nextDiff) return;
+          SoundFX.playSelect();
+          if (selectGameModeEl) selectGameModeEl.value = nextDiff;
+          syncAiDiffButtons(nextDiff);
+          if (state.onlineRoomId) {
+            leaveOnlineRoom();
+          }
+          state.gameMode = nextDiff;
+          startNewGame(true);
+        });
+      });
+      selectGameModeEl.addEventListener('change', (e) => {
         const nextDiff = e.target.value;
+        syncAiDiffButtons(nextDiff);
         if (state.onlineRoomId) {
           leaveOnlineRoom();
         }
