@@ -863,7 +863,7 @@
       width: 100dvh;
       height: 100dvw;
       transform: translate(-50%, -50%) rotate(90deg);
-      padding: max(0.35rem, env(safe-area-inset-left)) max(1.6rem, calc(env(safe-area-inset-top) + 0.85rem)) max(0.35rem, env(safe-area-inset-right)) max(1.6rem, calc(env(safe-area-inset-bottom) + 0.85rem));
+      padding: max(1.25rem, calc(env(safe-area-inset-left) + 1.15rem)) max(1.75rem, calc(env(safe-area-inset-top) + 1.15rem)) max(1.25rem, calc(env(safe-area-inset-right) + 1.15rem)) max(1.75rem, calc(env(safe-area-inset-bottom) + 1.15rem));
       gap: 0.2rem;
     }
 
@@ -875,20 +875,25 @@
       padding-top: 0.05rem;
       padding-bottom: 0.05rem;
       padding-left: 0.5rem;
-      padding-right: 0.75rem;
+      padding-right: 0.5rem;
     }
 
     body.oaq-auto-landscape #headerTitleRow {
       width: auto !important;
+      order: 1;
       justify-content: flex-start !important;
     }
 
     body.oaq-auto-landscape #headerScoresRow {
       width: auto !important;
+      order: 2;
+      margin: 0 auto !important;
     }
 
     body.oaq-auto-landscape #headerActionsRow {
       width: auto !important;
+      order: 3;
+      margin-left: auto !important;
     }
 
     body.oaq-auto-landscape #headerActionsRow button {
@@ -1399,7 +1404,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v45 (Chỉ số Quan đã ăn / Quân đã ăn & rải từ ô sát Quan khi còn < 5 quân)</strong>
+            Phiên bản: <strong class="text-amber-200">v46 (Quan +10 điểm, giảm tốc độ rải & căn lại thống kê/cài đặt)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -4660,19 +4665,23 @@
     }
 
     function oaqFinishGame() {
-      // Cộng nốt dân còn lại trên bàn về cho từng bên
+      // Cộng nốt dân còn lại trên bàn về cho từng bên và cộng 10 điểm cho mỗi Quan
       oaqSidePitsRaw(BLUE).forEach((idx) => {
-        oaqState.scores[BLUE] += oaqState.pits[idx].dan;
+        oaqState.scores[BLUE] += oaqState.pits[idx].dan + (oaqState.pits[idx].quan || 0) * OAQ_QUAN_VALUE;
         oaqState.pits[idx].dan = 0;
+        oaqState.pits[idx].quan = 0;
       });
       oaqSidePitsRaw(RED).forEach((idx) => {
-        oaqState.scores[RED] += oaqState.pits[idx].dan;
+        oaqState.scores[RED] += oaqState.pits[idx].dan + (oaqState.pits[idx].quan || 0) * OAQ_QUAN_VALUE;
         oaqState.pits[idx].dan = 0;
+        oaqState.pits[idx].quan = 0;
       });
 
       oaqState.gameOver = true;
-      const sYou = oaqState.scores[state.gameMode === 'online' && state.onlinePlayerRole === RED ? RED : BLUE];
-      const sOpp = oaqState.scores[state.gameMode === 'online' && state.onlinePlayerRole === RED ? BLUE : RED];
+      const mySideFinish = state.gameMode === 'online' && state.onlinePlayerRole === RED ? RED : BLUE;
+      const oppSideFinish = mySideFinish === BLUE ? RED : BLUE;
+      const sYou = oaqState.scores[mySideFinish] + ((oaqState.quanCaptured && oaqState.quanCaptured[mySideFinish]) || 0) * OAQ_QUAN_VALUE;
+      const sOpp = oaqState.scores[oppSideFinish] + ((oaqState.quanCaptured && oaqState.quanCaptured[oppSideFinish]) || 0) * OAQ_QUAN_VALUE;
 
       const titleEl = document.getElementById('victoryTitle');
       const subEl = document.getElementById('victorySubtitle');
@@ -4712,7 +4721,7 @@
       pits[cur].dan = 0;
 
       if (hand <= 0) return null;
-      steps.push({ type: 'pick', pitIdx: cur, hand, delay: 170 });
+      steps.push({ type: 'pick', pitIdx: cur, hand, delay: 420 });
 
       let safety = 0;
       while (safety < 200) {
@@ -4721,7 +4730,7 @@
           cur = (cur + dir + 12) % 12;
           pits[cur].dan += 1;
           hand -= 1;
-          steps.push({ type: 'drop', pitIdx: cur, hand, delay: 145 });
+          steps.push({ type: 'drop', pitIdx: cur, hand, delay: 420 });
         }
 
         if (cur === 0 || cur === 6) {
@@ -4735,7 +4744,7 @@
           hand = nextPit.dan;
           nextPit.dan = 0;
           cur = nextIdx;
-          steps.push({ type: 'pick', pitIdx: cur, hand, delay: 230 });
+          steps.push({ type: 'pick', pitIdx: cur, hand, delay: 480 });
           continue;
         }
 
@@ -4751,7 +4760,7 @@
               quanGained += eQuan;
               eatPit.dan = 0;
               eatPit.quan = 0;
-              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, quanDelta: eQuan, delay: 240 });
+              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, quanDelta: eQuan, delay: 500 });
               const afterEatIdx = (eatIdx + dir + 12) % 12;
               if (oaqPitPoints(pits[afterEatIdx]) === 0) {
                 emptyIdx = afterEatIdx;
@@ -5016,7 +5025,6 @@
         if (extraCls) cls.push(extraCls);
         if (pitCanClick(idx)) cls.push('oaq-playable');
         if (oaqState.selectedPit === idx) cls.push('oaq-selected');
-        if (oaqState.animatingPit === idx || (!oaqState.isAnimating && oaqState.lastPit === idx)) cls.push('oaq-last-active');
         return `
           <div class="${cls.join(' ')}" data-oaq-pit="${idx}">
             <div class="oaq-pebble-area">${oaqBuildPebblesHTML(pit, idx)}</div>
@@ -5061,7 +5069,7 @@
         });
       });
 
-      // Cập nhật chỉ số Quan đã ăn & Quân đã ăn trên Header (Ô Ăn Quan chỉ dùng 1 loại quân nên không dùng 2 chấm màu xanh/đỏ)
+      // Cập nhật chỉ số Quan đã ăn & Quân đã ăn (mỗi Quan = 10 điểm)
       const isOnlineGuest = state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED;
       const mySide = isOnlineGuest ? RED : BLUE;
       const quanCapturedByYou = (oaqState.quanCaptured && oaqState.quanCaptured[mySide]) || 0;
