@@ -1216,6 +1216,12 @@
           <button id="btnOaqDirDown" type="button" class="px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-amber-200 transition whitespace-nowrap">
             Phải →
           </button>
+          <button id="btnOaqLowLeft" type="button" class="hidden px-2 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-sky-200 transition whitespace-nowrap">
+            Sát Quan Trái
+          </button>
+          <button id="btnOaqLowRight" type="button" class="hidden px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-amber-200 transition whitespace-nowrap">
+            Sát Quan Phải
+          </button>
           <button id="btnOaqCancelSelect" type="button" class="px-2 py-1 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-bold text-[10px] sm:text-xs leading-none border border-amber-500/30 transition whitespace-nowrap">
             Hủy
           </button>
@@ -1393,7 +1399,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v44 (Bố cục lại thanh tiêu đề Cờ Gánh & chỉ số Quan/Quân + căn góc iPhone cho Ô Ăn Quan)</strong>
+            Phiên bản: <strong class="text-amber-200">v45 (Chỉ số Quan đã ăn / Quân đã ăn & rải từ ô sát Quan khi còn < 5 quân)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -4447,6 +4453,8 @@
       pits: [],
       turn: BLUE, // BLUE = Bạn, RED = Đối thủ
       scores: { [BLUE]: 0, [RED]: 0 },
+      quanCaptured: { [BLUE]: 0, [RED]: 0 },
+      pendingLowSpreadPlayer: null,
       selectedPit: null,
       lastPit: null,
       animatingPit: null,
@@ -4492,6 +4500,20 @@
       return player === BLUE ? [7, 8, 9, 10, 11] : [1, 2, 3, 4, 5];
     }
 
+    // Trả về cấu hình 2 đầu sát ô Quan của hàng `player` và hướng rải về phía ngược lại trong hàng
+    function oaqGetLowPebbleSpreadOptions(player) {
+      if (player === BLUE) {
+        return {
+          left: { pitIdx: 7, dir: 1, label: 'Sát Quan trái (ô 7 →)' },
+          right: { pitIdx: 11, dir: -1, label: 'Sát Quan phải (← ô 11)' }
+        };
+      }
+      return {
+        left: { pitIdx: 1, dir: 1, label: 'Sát Quan trái (ô 1 →)' },
+        right: { pitIdx: 5, dir: -1, label: 'Sát Quan phải (← ô 5)' }
+      };
+    }
+
     function oaqStartNewGame(silent = false) {
       if (oaqState.aiTimer) {
         clearTimeout(oaqState.aiTimer);
@@ -4505,6 +4527,8 @@
       oaqState.pits = oaqCreateInitialPits();
       oaqState.turn = BLUE;
       oaqState.scores = { [BLUE]: 0, [RED]: 0 };
+      oaqState.quanCaptured = { [BLUE]: 0, [RED]: 0 };
+      oaqState.pendingLowSpreadPlayer = null;
       if (oaqState.animTimer) {
         clearTimeout(oaqState.animTimer);
         oaqState.animTimer = null;
@@ -4528,27 +4552,105 @@
 
     function oaqHideDirBar() {
       const bar = document.getElementById('oaqDirBar');
+      const dirUp = document.getElementById('btnOaqDirUp');
+      const dirDown = document.getElementById('btnOaqDirDown');
+      const lowLeft = document.getElementById('btnOaqLowLeft');
+      const lowRight = document.getElementById('btnOaqLowRight');
+      const cancelBtn = document.getElementById('btnOaqCancelSelect');
       if (bar) bar.classList.add('hidden');
+      if (dirUp) dirUp.classList.remove('hidden');
+      if (dirDown) dirDown.classList.remove('hidden');
+      if (lowLeft) lowLeft.classList.add('hidden');
+      if (lowRight) lowRight.classList.add('hidden');
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
     }
 
     function oaqShowDirBar() {
       const bar = document.getElementById('oaqDirBar');
+      const dirUp = document.getElementById('btnOaqDirUp');
+      const dirDown = document.getElementById('btnOaqDirDown');
+      const lowLeft = document.getElementById('btnOaqLowLeft');
+      const lowRight = document.getElementById('btnOaqLowRight');
+      const cancelBtn = document.getElementById('btnOaqCancelSelect');
       if (bar) bar.classList.remove('hidden');
+      if (dirUp) dirUp.classList.remove('hidden');
+      if (dirDown) dirDown.classList.remove('hidden');
+      if (lowLeft) lowLeft.classList.add('hidden');
+      if (lowRight) lowRight.classList.add('hidden');
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+    }
+
+    function oaqShowLowSpreadBar(player) {
+      const bar = document.getElementById('oaqDirBar');
+      const dirUp = document.getElementById('btnOaqDirUp');
+      const dirDown = document.getElementById('btnOaqDirDown');
+      const lowLeft = document.getElementById('btnOaqLowLeft');
+      const lowRight = document.getElementById('btnOaqLowRight');
+      const cancelBtn = document.getElementById('btnOaqCancelSelect');
+      const opts = oaqGetLowPebbleSpreadOptions(player);
+      if (bar) bar.classList.remove('hidden');
+      if (dirUp) dirUp.classList.add('hidden');
+      if (dirDown) dirDown.classList.add('hidden');
+      if (lowLeft) {
+        lowLeft.textContent = opts.left.label;
+        lowLeft.classList.remove('hidden');
+      }
+      if (lowRight) {
+        lowRight.textContent = opts.right.label;
+        lowRight.classList.remove('hidden');
+      }
+      if (cancelBtn) cancelBtn.classList.add('hidden');
     }
 
     function oaqEnsurePebblesToMove(player) {
       const side = oaqSidePitsRaw(player);
       const totalDan = side.reduce((acc, idx) => acc + oaqState.pits[idx].dan, 0);
+      oaqState.pendingLowSpreadPlayer = null;
       if (totalDan > 0) return true;
-      if (oaqState.scores[player] < 5) {
-        return false; // Không đủ 5 quân để vay rải
+
+      const stored = oaqState.scores[player];
+      if (stored <= 0) {
+        return false; // Không còn quân dự trữ để rải
       }
-      oaqState.scores[player] -= 5;
-      side.forEach((idx) => {
-        oaqState.pits[idx].dan += 1;
-      });
-      setStatusNotice(player === BLUE ? 'Bạn hết quân nên tự động vay 5 quân rải đều.' : 'Đối thủ hết quân nên tự động vay 5 quân rải đều.');
+
+      if (stored >= 5) {
+        oaqState.scores[player] -= 5;
+        side.forEach((idx) => {
+          oaqState.pits[idx].dan += 1;
+        });
+        setStatusNotice(player === BLUE ? 'Bạn hết quân trên hàng, lấy 5 quân rải đều mỗi ô 1 quân.' : 'Đối thủ hết quân trên hàng, lấy 5 quân rải đều mỗi ô 1 quân.');
+        return true;
+      }
+
+      // Số quân còn ít hơn 5 (1..4 quân): tùy chọn rải từ ô sát ô Quan về phía ngược lại trong hàng
+      oaqState.pendingLowSpreadPlayer = player;
+      const who = player === BLUE ? 'Bạn' : 'Đối thủ';
+      setStatusNotice(`${who} chỉ còn ${stored} quân (< 5): chọn rải từ ô sát Quan trái hoặc phải về phía ngược lại.`);
       return true;
+    }
+
+    function oaqStartLowPebbleSpread(player, sideKey) {
+      if (oaqState.pendingLowSpreadPlayer !== player || oaqState.isAnimating || oaqState.gameOver) return;
+      const stored = oaqState.scores[player];
+      if (stored <= 0 || stored >= 5) return;
+
+      const opts = oaqGetLowPebbleSpreadOptions(player);
+      const chosen = sideKey === 'right' ? opts.right : opts.left;
+
+      oaqState.history.push({
+        pits: oaqState.pits.map(p => ({ ...p })),
+        turn: oaqState.turn,
+        scores: { ...oaqState.scores },
+        quanCaptured: { ...oaqState.quanCaptured },
+        moveLogs: oaqState.moveLogs.slice()
+      });
+
+      oaqState.scores[player] = 0;
+      oaqState.pits[chosen.pitIdx].dan += stored;
+      oaqState.pendingLowSpreadPlayer = null;
+      oaqHideDirBar();
+      oaqRender();
+      oaqExecuteMove(chosen.pitIdx, chosen.dir);
     }
 
     function oaqIsGameOver() {
@@ -4600,16 +4702,11 @@
       oaqRender();
     }
 
-    /**
-     * Thực hiện nước rải sỏi theo ĐÚNG luật bạn đã sửa:
-     * - Khi quân cuối cùng rơi vào 1 ô dân có quân (tức trước đó có >= 1 quân, nay thành >= 2 quân):
-     *   bốc toàn bộ quân ở Ô DÂN KẾ TIẾP (ô bên cạnh) theo đúng chiều rải để rải tiếp.
-     * - Nếu ô cuối cùng là Ô QUAN hoặc ô kế tiếp là Ô TRỐNG: xét ăn quân hoặc dừng.
-     */
     function oaqBuildMoveSteps(pitsInput, startIdx, dir) {
       const pits = pitsInput.map(p => ({ ...p }));
       const steps = [];
       let gained = 0;
+      let quanGained = 0;
       let cur = startIdx;
       let hand = pits[cur].dan;
       pits[cur].dan = 0;
@@ -4649,10 +4746,12 @@
             const eatPit = pits[eatIdx];
             const pts = oaqPitPoints(eatPit);
             if (pts > 0) {
+              const eQuan = eatPit.quan || 0;
               gained += pts;
+              quanGained += eQuan;
               eatPit.dan = 0;
               eatPit.quan = 0;
-              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, delay: 240 });
+              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, quanDelta: eQuan, delay: 240 });
               const afterEatIdx = (eatIdx + dir + 12) % 12;
               if (oaqPitPoints(pits[afterEatIdx]) === 0) {
                 emptyIdx = afterEatIdx;
@@ -4665,13 +4764,13 @@
         break;
       }
 
-      return { steps, finalPits: pits, gained, lastPit: cur };
+      return { steps, finalPits: pits, gained, quanGained, lastPit: cur };
     }
 
     function oaqSimulateMove(pitsInput, startIdx, dir) {
       const built = oaqBuildMoveSteps(pitsInput, startIdx, dir);
       if (!built) return null;
-      return { pits: built.finalPits, gained: built.gained, lastPit: built.lastPit };
+      return { pits: built.finalPits, gained: built.gained, quanGained: built.quanGained, lastPit: built.lastPit };
     }
 
     function oaqExecuteMove(startIdx, dir, fromRemote = false) {
@@ -4684,12 +4783,15 @@
         pits: oaqState.pits.map(p => ({ ...p })),
         turn: oaqState.turn,
         scores: { ...oaqState.scores },
+        quanCaptured: { ...oaqState.quanCaptured },
         moveLogs: oaqState.moveLogs.slice()
       });
 
       const snapshotPits = oaqState.pits.map(p => ({ ...p }));
       const snapshotScores = { ...oaqState.scores };
+      const snapshotQuanCaptured = { ...oaqState.quanCaptured };
       oaqState.selectedPit = null;
+      oaqState.pendingLowSpreadPlayer = null;
       oaqHideDirBar();
       oaqState.isAnimating = true;
       oaqState.animatingPit = startIdx;
@@ -4701,6 +4803,7 @@
 
       const workingPits = snapshotPits.map(p => ({ ...p }));
       const workingScores = { ...snapshotScores };
+      const workingQuanCaptured = { ...snapshotQuanCaptured };
       let stepIdx = 0;
 
       const finishStepSequence = () => {
@@ -4710,16 +4813,17 @@
         oaqState.pits = built.finalPits;
         oaqState.lastPit = built.lastPit;
         oaqState.scores = { ...snapshotScores, [player]: snapshotScores[player] + built.gained };
+        oaqState.quanCaptured = { ...snapshotQuanCaptured, [player]: snapshotQuanCaptured[player] + built.quanGained };
 
         const dirLabel = dir === 1 ? 'xuống' : 'lên';
         oaqState.moveLogs.push({
           player,
-          text: `${who}: ô ${startIdx} (${dirLabel})${built.gained > 0 ? ` +${built.gained} điểm` : ''}`
+          text: `${who}: ô ${startIdx} (${dirLabel})${built.gained > 0 ? ` +${built.gained} quân` : ''}`
         });
 
         if (built.gained > 0) {
           SoundFX.playCapture();
-          setStatusNotice(`${who} ăn được ${built.gained} điểm!`);
+          setStatusNotice(`${who} ăn được ${built.gained} quân${built.quanGained > 0 ? ` (${built.quanGained} Quan)` : ''}!`);
         } else {
           SoundFX.playMove();
           setStatusNotice(`${who} đã rải sỏi xong.`);
@@ -4748,8 +4852,17 @@
 
         const isAITurn = (state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && oaqState.turn === RED;
         if (isAITurn && !oaqState.gameOver) {
+          if (oaqState.pendingLowSpreadPlayer === RED) {
+            const opts = oaqGetLowPebbleSpreadOptions(RED);
+            const pickSide = Math.random() < 0.5 ? 'left' : 'right';
+            const chosen = opts[pickSide];
+            oaqState.aiTimer = setTimeout(() => oaqStartLowPebbleSpread(RED, pickSide), 520);
+            return;
+          }
           setStatusNotice('Đối thủ đang tính nước đi...');
           oaqState.aiTimer = setTimeout(() => oaqPerformAIMove(), 600);
+        } else if (oaqState.pendingLowSpreadPlayer === BLUE) {
+          oaqShowLowSpreadBar(BLUE);
         }
       };
 
@@ -4780,12 +4893,14 @@
           workingPits[st.pitIdx].dan = 0;
           workingPits[st.pitIdx].quan = 0;
           workingScores[player] += st.delta;
+          workingQuanCaptured[player] += (st.quanDelta || 0);
           oaqState.animatingPit = st.pitIdx;
           SoundFX.playCapture();
         }
 
         oaqState.pits = workingPits.map(p => ({ ...p }));
         oaqState.scores = { ...workingScores };
+        oaqState.quanCaptured = { ...workingQuanCaptured };
         oaqRender();
 
         oaqState.animTimer = setTimeout(runNextStep, st.delay || 145);
@@ -4946,12 +5061,11 @@
         });
       });
 
-      // Cập nhật chỉ số Quan & Quân trên Header (Ô Ăn Quan chỉ dùng 1 loại quân nên không dùng 2 chấm màu xanh/đỏ)
+      // Cập nhật chỉ số Quan đã ăn & Quân đã ăn trên Header (Ô Ăn Quan chỉ dùng 1 loại quân nên không dùng 2 chấm màu xanh/đỏ)
       const isOnlineGuest = state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED;
-      const yourScore = isOnlineGuest ? oaqState.scores[RED] : oaqState.scores[BLUE];
       const mySide = isOnlineGuest ? RED : BLUE;
-      const myDanOnBoard = oaqSidePitsRaw(mySide).reduce((acc, idx) => acc + oaqState.pits[idx].dan, 0);
-      const quanRemaining = (oaqState.pits[0]?.quan || 0) + (oaqState.pits[6]?.quan || 0);
+      const quanCapturedByYou = (oaqState.quanCaptured && oaqState.quanCaptured[mySide]) || 0;
+      const capturedPebblesByYou = oaqState.scores[mySide] || 0;
 
       const dotBlue = document.getElementById('dotScoreBlue');
       const dotRed = document.getElementById('dotScoreRed');
@@ -4963,15 +5077,15 @@
       if (dotBlue) dotBlue.classList.add('hidden');
       if (dotRed) dotRed.classList.add('hidden');
       if (labelYou) {
-        labelYou.textContent = 'Quan còn';
+        labelYou.textContent = 'Quan đã ăn';
         labelYou.className = 'text-[11px] sm:text-xs font-semibold text-amber-200';
       }
       if (labelOpp) {
-        labelOpp.textContent = 'Quân của bạn';
+        labelOpp.textContent = 'Quân đã ăn';
         labelOpp.className = 'text-[11px] sm:text-xs font-semibold text-amber-100';
       }
-      if (scoreYouEl) scoreYouEl.textContent = String(quanRemaining);
-      if (scoreOppEl) scoreOppEl.textContent = `${myDanOnBoard} (${yourScore}đ)`;
+      if (scoreYouEl) scoreYouEl.textContent = String(quanCapturedByYou);
+      if (scoreOppEl) scoreOppEl.textContent = String(capturedPebblesByYou);
 
       const turnBadge = document.getElementById('turnBadge');
       const turnDot = document.getElementById('turnDot');
@@ -5252,6 +5366,20 @@
           if (oaqState.selectedPit === null) return;
           const dir = oaqState.selectedPit >= 7 ? -1 : 1;
           oaqExecuteMove(oaqState.selectedPit, dir);
+        });
+      }
+      const btnLowLeft = document.getElementById('btnOaqLowLeft');
+      const btnLowRight = document.getElementById('btnOaqLowRight');
+      if (btnLowLeft) {
+        btnLowLeft.addEventListener('click', () => {
+          const p = oaqState.pendingLowSpreadPlayer;
+          if (p) oaqStartLowPebbleSpread(p, 'left');
+        });
+      }
+      if (btnLowRight) {
+        btnLowRight.addEventListener('click', () => {
+          const p = oaqState.pendingLowSpreadPlayer;
+          if (p) oaqStartLowPebbleSpread(p, 'right');
         });
       }
       if (btnCancel) {
