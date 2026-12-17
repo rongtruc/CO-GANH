@@ -4458,6 +4458,7 @@
       pits: [],
       turn: BLUE, // BLUE = Bạn, RED = Đối thủ
       scores: { [BLUE]: 0, [RED]: 0 },
+      debt: { [BLUE]: 0, [RED]: 0 },
       quanCaptured: { [BLUE]: 0, [RED]: 0 },
       pendingLowSpreadPlayer: null,
       selectedPit: null,
@@ -4532,6 +4533,7 @@
       oaqState.pits = oaqCreateInitialPits();
       oaqState.turn = BLUE;
       oaqState.scores = { [BLUE]: 0, [RED]: 0 };
+      oaqState.debt = { [BLUE]: 0, [RED]: 0 };
       oaqState.quanCaptured = { [BLUE]: 0, [RED]: 0 };
       oaqState.pendingLowSpreadPlayer = null;
       if (oaqState.animTimer) {
@@ -4614,10 +4616,6 @@
       if (totalDan > 0) return true;
 
       const stored = oaqState.scores[player];
-      if (stored <= 0) {
-        return false; // Không còn quân dự trữ để rải
-      }
-
       if (stored >= 5) {
         oaqState.scores[player] -= 5;
         side.forEach((idx) => {
@@ -4627,11 +4625,32 @@
         return true;
       }
 
-      // Số quân còn ít hơn 5 (1..4 quân): tùy chọn rải từ ô sát ô Quan về phía ngược lại trong hàng
-      oaqState.pendingLowSpreadPlayer = player;
-      const who = player === BLUE ? 'Bạn' : 'Đối thủ';
-      setStatusNotice(`${who} chỉ còn ${stored} quân (< 5): chọn rải từ ô sát Quan trái hoặc phải về phía ngược lại.`);
-      return true;
+      if (stored > 0) {
+        // Số quân còn ít hơn 5 (1..4 quân): tùy chọn rải từ ô sát ô Quan về phía ngược lại trong hàng
+        oaqState.pendingLowSpreadPlayer = player;
+        const who = player === BLUE ? 'Bạn' : 'Đối thủ';
+        setStatusNotice(`${who} chỉ còn ${stored} quân (< 5): chọn rải từ ô sát Quan trái hoặc phải về phía ngược lại.`);
+        return true;
+      }
+
+      // Hết quân trữ -> Giữ nguyên con cờ "Quan", đi vay 5 quân từ đối thủ
+      const opponent = player === BLUE ? RED : BLUE;
+      const borrowAmount = 5;
+      if (oaqState.scores[opponent] >= borrowAmount) {
+        oaqState.scores[opponent] -= borrowAmount;
+        oaqState.debt[player] = (oaqState.debt[player] || 0) + borrowAmount;
+        side.forEach((idx) => {
+          oaqState.pits[idx].dan += 1;
+        });
+        const who = player === BLUE ? 'Bạn' : 'Đối thủ';
+        const oppWho = opponent === BLUE ? 'Đối thủ' : 'Bạn';
+        setStatusNotice(`${who} giữ con cờ Quan, vay ${borrowAmount} quân từ ${oppWho} và rải đều 5 ô.`);
+        return true;
+      }
+
+      // Đối thủ không đủ quân cho vay -> Kết thúc ván và tính điểm
+      setStatusNotice('Hết quân cho vay — kết thúc ván!');
+      return false;
     }
 
     function oaqStartLowPebbleSpread(player, sideKey) {
@@ -4646,6 +4665,7 @@
         pits: oaqState.pits.map(p => ({ ...p })),
         turn: oaqState.turn,
         scores: { ...oaqState.scores },
+        debt: { ...(oaqState.debt || { [BLUE]: 0, [RED]: 0 }) },
         quanCaptured: { ...oaqState.quanCaptured },
         moveLogs: oaqState.moveLogs.slice()
       });
@@ -4664,6 +4684,25 @@
       return q0Empty && q6Empty;
     }
 
+    function oaqApplyCapturedGain(targetScores, targetDebt, player, capturedAmount) {
+      if (capturedAmount <= 0) return;
+      const opponent = player === BLUE ? RED : BLUE;
+      let remaining = capturedAmount;
+
+      // Trả nợ cho đối thủ trước
+      if ((targetDebt[player] || 0) > 0) {
+        const repay = Math.min(targetDebt[player], remaining);
+        targetDebt[player] -= repay;
+        targetScores[opponent] += repay;
+        remaining -= repay;
+      }
+
+      // Hết nợ mới cộng vào số quân trữ
+      if (remaining > 0) {
+        targetScores[player] += remaining;
+      }
+    }
+
     function oaqFinishGame() {
       // Cộng nốt dân còn lại trên bàn về cho từng bên và cộng 10 điểm cho mỗi Quan
       oaqSidePitsRaw(BLUE).forEach((idx) => {
@@ -4680,8 +4719,10 @@
       oaqState.gameOver = true;
       const mySideFinish = state.gameMode === 'online' && state.onlinePlayerRole === RED ? RED : BLUE;
       const oppSideFinish = mySideFinish === BLUE ? RED : BLUE;
-      const sYou = oaqState.scores[mySideFinish] + ((oaqState.quanCaptured && oaqState.quanCaptured[mySideFinish]) || 0) * OAQ_QUAN_VALUE;
-      const sOpp = oaqState.scores[oppSideFinish] + ((oaqState.quanCaptured && oaqState.quanCaptured[oppSideFinish]) || 0) * OAQ_QUAN_VALUE;
+      const myDebt = (oaqState.debt && oaqState.debt[mySideFinish]) || 0;
+      const oppDebt = (oaqState.debt && oaqState.debt[oppSideFinish]) || 0;
+      const sYou = oaqState.scores[mySideFinish] - myDebt + ((oaqState.quanCaptured && oaqState.quanCaptured[mySideFinish]) || 0) * OAQ_QUAN_VALUE;
+      const sOpp = oaqState.scores[oppSideFinish] - oppDebt + ((oaqState.quanCaptured && oaqState.quanCaptured[oppSideFinish]) || 0) * OAQ_QUAN_VALUE;
 
       const titleEl = document.getElementById('victoryTitle');
       const subEl = document.getElementById('victorySubtitle');
@@ -4792,12 +4833,14 @@
         pits: oaqState.pits.map(p => ({ ...p })),
         turn: oaqState.turn,
         scores: { ...oaqState.scores },
+        debt: { ...(oaqState.debt || { [BLUE]: 0, [RED]: 0 }) },
         quanCaptured: { ...oaqState.quanCaptured },
         moveLogs: oaqState.moveLogs.slice()
       });
 
       const snapshotPits = oaqState.pits.map(p => ({ ...p }));
       const snapshotScores = { ...oaqState.scores };
+      const snapshotDebt = { ...(oaqState.debt || { [BLUE]: 0, [RED]: 0 }) };
       const snapshotQuanCaptured = { ...oaqState.quanCaptured };
       oaqState.selectedPit = null;
       oaqState.pendingLowSpreadPlayer = null;
@@ -4812,6 +4855,7 @@
 
       const workingPits = snapshotPits.map(p => ({ ...p }));
       const workingScores = { ...snapshotScores };
+      const workingDebt = { ...snapshotDebt };
       const workingQuanCaptured = { ...snapshotQuanCaptured };
       let stepIdx = 0;
 
@@ -4821,7 +4865,11 @@
         oaqState.handCount = 0;
         oaqState.pits = built.finalPits;
         oaqState.lastPit = built.lastPit;
-        oaqState.scores = { ...snapshotScores, [player]: snapshotScores[player] + built.gained };
+        const finalScores = { ...snapshotScores };
+        const finalDebt = { ...snapshotDebt };
+        oaqApplyCapturedGain(finalScores, finalDebt, player, built.gained);
+        oaqState.scores = finalScores;
+        oaqState.debt = finalDebt;
         oaqState.quanCaptured = { ...snapshotQuanCaptured, [player]: snapshotQuanCaptured[player] + built.quanGained };
 
         const dirLabel = dir === 1 ? 'xuống' : 'lên';
@@ -4901,7 +4949,7 @@
         } else if (st.type === 'eat') {
           workingPits[st.pitIdx].dan = 0;
           workingPits[st.pitIdx].quan = 0;
-          workingScores[player] += st.delta;
+          oaqApplyCapturedGain(workingScores, workingDebt, player, st.delta);
           workingQuanCaptured[player] += (st.quanDelta || 0);
           oaqState.animatingPit = st.pitIdx;
           SoundFX.playCapture();
@@ -4909,6 +4957,7 @@
 
         oaqState.pits = workingPits.map(p => ({ ...p }));
         oaqState.scores = { ...workingScores };
+        oaqState.debt = { ...workingDebt };
         oaqState.quanCaptured = { ...workingQuanCaptured };
         oaqRender();
 
