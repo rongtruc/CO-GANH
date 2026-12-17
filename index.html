@@ -5239,27 +5239,39 @@
     }
 
     function isDevicePhysicalLandscape() {
-      if (window.matchMedia) {
-        const mq = window.matchMedia('(orientation: landscape)');
-        if (mq && typeof mq.matches === 'boolean') {
-          // On iOS PWA, sometimes innerWidth/innerHeight swaps or stays; check actual screen/window aspect
-          return mq.matches && window.innerWidth > window.innerHeight;
-        }
+      const ang = (screen.orientation && typeof screen.orientation.angle === 'number')
+        ? screen.orientation.angle
+        : (typeof window.orientation === 'number' ? window.orientation : 0);
+      if (Math.abs(ang) === 90) {
+        return true;
       }
-      return window.innerWidth > window.innerHeight;
+      if (window.innerWidth > window.innerHeight) {
+        return true;
+      }
+      if (window.visualViewport && window.visualViewport.width > window.visualViewport.height) {
+        return true;
+      }
+      if (window.matchMedia && window.matchMedia('(orientation: landscape)').matches) {
+        return true;
+      }
+      return false;
     }
 
     function applyAutoScreenOrientation(gameType) {
       if (gameType === 'o-an-quan') {
+        const physicalLandscape = isDevicePhysicalLandscape();
         // Khi máy đang ở chiều ngang vật lý (ví dụ mở khóa xoay để gõ bàn phím ngang),
-        // không xoay thêm CSS 90deg để bàn chơi giữ thẳng theo chiều máy.
-        if (isDevicePhysicalLandscape()) {
+        // tắt `.oaq-auto-landscape` để bàn chơi không bị xoay chồng thêm 90deg.
+        if (physicalLandscape) {
           document.body.classList.remove('oaq-auto-landscape');
+          if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+            try { screen.orientation.unlock(); } catch (_) {}
+          }
         } else {
           document.body.classList.add('oaq-auto-landscape');
-        }
-        if (screen.orientation && typeof screen.orientation.lock === 'function') {
-          screen.orientation.lock('landscape').catch(() => {});
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
         }
       } else {
         document.body.classList.remove('oaq-auto-landscape');
@@ -5273,14 +5285,29 @@
       updateStatusNoticeMarquee();
     }
 
-    window.addEventListener('resize', () => {
+    const syncOaqOrientationNow = () => {
       if (activeGameType === 'o-an-quan') {
         applyAutoScreenOrientation('o-an-quan');
       }
+    };
+
+    window.addEventListener('resize', () => {
+      syncOaqOrientationNow();
+      setTimeout(syncOaqOrientationNow, 120);
     });
     window.addEventListener('orientationchange', () => {
-      if (activeGameType === 'o-an-quan') {
-        setTimeout(() => applyAutoScreenOrientation('o-an-quan'), 80);
+      syncOaqOrientationNow();
+      setTimeout(syncOaqOrientationNow, 120);
+      setTimeout(syncOaqOrientationNow, 300);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        syncOaqOrientationNow();
+      });
+    }
+    document.addEventListener('focusin', (e) => {
+      if (e.target && e.target.id === 'chatInput') {
+        setTimeout(syncOaqOrientationNow, 80);
       }
     });
 
