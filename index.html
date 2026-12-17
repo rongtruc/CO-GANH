@@ -673,7 +673,8 @@
       background:
         radial-gradient(circle at 35% 30%, rgba(255, 240, 210, 0.34), rgba(154, 101, 45, 0.42)),
         #d7ad73;
-      border: none;
+      border: none !important;
+      outline: none !important;
       box-shadow: inset 0 4px 10px rgba(45, 24, 8, 0.48);
       display: flex;
       flex-direction: column;
@@ -737,8 +738,8 @@
     }
 
     .oaq-pit.oaq-playable:hover {
-      border-color: #fde68a;
-      box-shadow: inset 0 4px 10px rgba(45, 24, 8, 0.45), 0 0 12px rgba(251, 191, 36, 0.45);
+      border: none !important;
+      box-shadow: inset 0 4px 10px rgba(45, 24, 8, 0.45), 0 0 10px rgba(251, 191, 36, 0.4);
     }
 
     .oaq-pit.oaq-selected {
@@ -5237,9 +5238,26 @@
       if (btnUndo) btnUndo.disabled = oaqState.history.length === 0 || state.gameMode === 'online';
     }
 
+    function isDevicePhysicalLandscape() {
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(orientation: landscape)');
+        if (mq && typeof mq.matches === 'boolean') {
+          // On iOS PWA, sometimes innerWidth/innerHeight swaps or stays; check actual screen/window aspect
+          return mq.matches && window.innerWidth > window.innerHeight;
+        }
+      }
+      return window.innerWidth > window.innerHeight;
+    }
+
     function applyAutoScreenOrientation(gameType) {
       if (gameType === 'o-an-quan') {
-        document.body.classList.add('oaq-auto-landscape');
+        // Khi máy đang ở chiều ngang vật lý (ví dụ mở khóa xoay để gõ bàn phím ngang),
+        // không xoay thêm CSS 90deg để bàn chơi giữ thẳng theo chiều máy.
+        if (isDevicePhysicalLandscape()) {
+          document.body.classList.remove('oaq-auto-landscape');
+        } else {
+          document.body.classList.add('oaq-auto-landscape');
+        }
         if (screen.orientation && typeof screen.orientation.lock === 'function') {
           screen.orientation.lock('landscape').catch(() => {});
         }
@@ -5249,8 +5267,22 @@
           try { screen.orientation.unlock(); } catch (_) {}
         }
       }
+      if (gameType === 'o-an-quan' && typeof oaqRender === 'function' && oaqState.pits && oaqState.pits.length === 12) {
+        oaqRender();
+      }
       updateStatusNoticeMarquee();
     }
+
+    window.addEventListener('resize', () => {
+      if (activeGameType === 'o-an-quan') {
+        applyAutoScreenOrientation('o-an-quan');
+      }
+    });
+    window.addEventListener('orientationchange', () => {
+      if (activeGameType === 'o-an-quan') {
+        setTimeout(() => applyAutoScreenOrientation('o-an-quan'), 80);
+      }
+    });
 
     let pendingSwitchTargetGame = null;
 
