@@ -833,22 +833,21 @@
 
     .oaq-floating-hand {
       position: fixed;
-      z-index: 90;
+      z-index: 95;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 3px 9px;
+      gap: 4px;
+      padding: 4px 10px;
       border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       border: 1.5px solid #fde047;
       color: #fef08a;
       font-size: 14px;
       font-weight: 900;
       line-height: 1.15;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.62);
       pointer-events: none;
-      transform: translate(-50%, -100%);
-      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transition: left 0.56s cubic-bezier(0.22, 1, 0.36, 1), top 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       opacity: 0;
     }
 
@@ -4830,7 +4829,7 @@
       pits[cur].dan = 0;
 
       if (hand <= 0) return null;
-      steps.push({ type: 'pick', pitIdx: cur, hand, delay: 650 });
+      steps.push({ type: 'pick', pitIdx: cur, hand, delay: 900 });
 
       let safety = 0;
       while (safety < 200) {
@@ -4839,7 +4838,7 @@
           cur = (cur + dir + 12) % 12;
           pits[cur].dan += 1;
           hand -= 1;
-          steps.push({ type: 'drop', pitIdx: cur, hand, delay: 620 });
+          steps.push({ type: 'drop', pitIdx: cur, hand, delay: 880 });
         }
 
         if (cur === 0 || cur === 6) {
@@ -4853,7 +4852,7 @@
           hand = nextPit.dan;
           nextPit.dan = 0;
           cur = nextIdx;
-          steps.push({ type: 'pick', pitIdx: cur, hand, delay: 700 });
+          steps.push({ type: 'pick', pitIdx: cur, hand, delay: 950 });
           continue;
         }
 
@@ -4869,7 +4868,7 @@
               quanGained += eQuan;
               eatPit.dan = 0;
               eatPit.quan = 0;
-              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, quanDelta: eQuan, delay: 750 });
+              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, quanDelta: eQuan, delay: 1000 });
               const afterEatIdx = (eatIdx + dir + 12) % 12;
               if (oaqPitPoints(pits[afterEatIdx]) === 0) {
                 emptyIdx = afterEatIdx;
@@ -5142,13 +5141,8 @@
         if (extraCls) cls.push(extraCls);
         if (pitCanClick(idx)) cls.push('oaq-playable');
         if (oaqState.selectedPit === idx) cls.push('oaq-selected');
-        const showHand = oaqState.isAnimating && oaqState.animatingPit === idx;
-        const handBadgeHtml = showHand
-          ? `<span class="oaq-hand-badge" title="Đang bốc/rải quân">🖐️${oaqState.handCount > 0 ? `<span>${oaqState.handCount}</span>` : ''}</span>`
-          : '';
         return `
           <div class="${cls.join(' ')}" data-oaq-pit="${idx}">
-            ${handBadgeHtml}
             <div class="oaq-pebble-area">${oaqBuildPebblesHTML(pit, idx)}</div>
             <span class="oaq-count-badge">${pts}</span>
           </div>
@@ -5190,6 +5184,56 @@
           oaqRender();
         });
       });
+
+      const syncFloatingHand = () => {
+        let handEl = document.getElementById('oaqFloatingHand');
+        if (!handEl) {
+          handEl = document.createElement('div');
+          handEl.id = 'oaqFloatingHand';
+          handEl.className = 'oaq-floating-hand';
+          document.body.appendChild(handEl);
+        }
+
+        const activeGameIsOAQ = activeGameType === 'o-an-quan';
+        const activePitIdx = (oaqState.animatingPit !== null && oaqState.animatingPit !== undefined)
+          ? oaqState.animatingPit
+          : oaqState.lastPit;
+        const shouldShowHand = activeGameIsOAQ && !oaqState.gameOver && oaqState.isAnimating && activePitIdx !== null && activePitIdx !== undefined;
+
+        if (!shouldShowHand) {
+          handEl.style.opacity = '0';
+          return;
+        }
+
+        const pitEl = container.querySelector(`[data-oaq-pit="${activePitIdx}"]`);
+        if (!pitEl) {
+          handEl.style.opacity = '0';
+          return;
+        }
+
+        const rect = pitEl.getBoundingClientRect();
+        const isRotated90 = document.body.classList.contains('oaq-auto-landscape');
+        const countLabel = oaqState.handCount > 0 ? `<span>${oaqState.handCount}</span>` : '';
+        handEl.innerHTML = `<span>🖐️</span>${countLabel}`;
+
+        if (isRotated90) {
+          // Khi #autoRotateStage xoay 90deg theo chiều kim đồng hồ, trục ngang bàn là trục dọc màn hình (rect.top..rect.bottom)
+          // và đỉnh phía trên ô nằm ở cạnh phải của rect (rect.right)
+          const centerY = rect.top + rect.height / 2;
+          const topEdgeX = rect.right - 8;
+          handEl.style.left = `${Math.round(topEdgeX)}px`;
+          handEl.style.top = `${Math.round(centerY)}px`;
+          handEl.style.transform = 'translate(-50%, -50%) rotate(90deg)';
+        } else {
+          const centerX = rect.left + rect.width / 2;
+          const topEdgeY = rect.top + 8;
+          handEl.style.left = `${Math.round(centerX)}px`;
+          handEl.style.top = `${Math.round(topEdgeY)}px`;
+          handEl.style.transform = 'translate(-50%, -50%) rotate(0deg)';
+        }
+        handEl.style.opacity = '1';
+      };
+      requestAnimationFrame(syncFloatingHand);
 
       // Cập nhật chỉ số Quan đã ăn & Quân đã ăn (mỗi Quan = 10 điểm)
       const isOnlineGuest = state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED;
