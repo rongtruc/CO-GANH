@@ -1492,7 +1492,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v58 (Ẩn/hiện thống kê Ô Ăn Quan theo chế độ Đấu Máy / 2 Người)</strong>
+            Phiên bản: <strong class="text-amber-200">v59 (Thống kê Quan, Quân, Nợ 2 bên trên/dưới cho mọi chế độ Ô Ăn Quan)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -5310,28 +5310,19 @@
       const capturedPebblesByYou = oaqState.scores[mySide] || 0;
 
       const isAIModalMode = state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy';
-      const isPvPMode = state.gameMode === 'pvp';
+      const isPvPMode = true;
 
       const dotBlue = document.getElementById('dotScoreBlue');
       const dotRed = document.getElementById('dotScoreRed');
       const pillBlue = document.getElementById('pillPlayerBlue');
       const pillRed = document.getElementById('pillPlayerRed');
       const oaqAiStats = document.getElementById('oaqHeaderAiStats');
-      const oaqAiQuanEl = document.getElementById('oaqAiQuanScore');
-      const oaqAiDanEl = document.getElementById('oaqAiDanScore');
 
       if (dotBlue) dotBlue.classList.add('hidden');
       if (dotRed) dotRed.classList.add('hidden');
       if (pillBlue) pillBlue.classList.add('hidden');
       if (pillRed) pillRed.classList.add('hidden');
-
-      if (oaqAiStats) {
-        oaqAiStats.classList.toggle('hidden', !isAIModalMode);
-      }
-      if (isAIModalMode) {
-        if (oaqAiQuanEl) oaqAiQuanEl.textContent = String(quanCapturedByYou);
-        if (oaqAiDanEl) oaqAiDanEl.textContent = String(capturedPebblesByYou);
-      }
+      if (oaqAiStats) oaqAiStats.classList.add('hidden');
 
       const turnBadge = document.getElementById('turnBadge');
       const turnDot = document.getElementById('turnDot');
@@ -5364,19 +5355,20 @@
 
       const topSide = isOnlineGuest ? BLUE : RED;
       const botSide = isOnlineGuest ? RED : BLUE;
-      const topLabelPrefix = topSide === BLUE ? 'P1' : 'P2';
-      const botLabelPrefix = botSide === BLUE ? 'P1' : 'P2';
+      const isOnlineMode = state.gameMode === 'online';
+      const topLabelPrefix = isAIModalMode ? 'Máy' : (isOnlineMode ? 'Đối thủ' : (topSide === BLUE ? 'P1' : 'P2'));
+      const botLabelPrefix = isAIModalMode ? 'Bạn' : (isOnlineMode ? 'Bạn' : (botSide === BLUE ? 'P1' : 'P2'));
 
       if (topQuanEl) {
         topQuanEl.textContent = String((oaqState.quanCaptured && oaqState.quanCaptured[topSide]) || 0);
-        if (topQuanEl.parentElement) topQuanEl.parentElement.firstChild.textContent = `Quan ${topLabelPrefix}: `;
+        if (topQuanEl.parentElement) topQuanEl.parentElement.firstChild.textContent = `Quan (${topLabelPrefix}): `;
       }
       if (topDanEl) topDanEl.textContent = String(oaqState.scores[topSide] || 0);
       if (topDebtEl) topDebtEl.textContent = String((oaqState.debt && oaqState.debt[topSide]) || 0);
 
       if (botQuanEl) {
         botQuanEl.textContent = String((oaqState.quanCaptured && oaqState.quanCaptured[botSide]) || 0);
-        if (botQuanEl.parentElement) botQuanEl.parentElement.firstChild.textContent = `Quan ${botLabelPrefix}: `;
+        if (botQuanEl.parentElement) botQuanEl.parentElement.firstChild.textContent = `Quan (${botLabelPrefix}): `;
       }
       if (botDanEl) botDanEl.textContent = String(oaqState.scores[botSide] || 0);
       if (botDebtEl) botDebtEl.textContent = String((oaqState.debt && oaqState.debt[botSide]) || 0);
