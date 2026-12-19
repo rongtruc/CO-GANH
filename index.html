@@ -1260,16 +1260,27 @@
     <div id="oaqBoardWrapper" class="hidden flex-col items-center justify-center w-full h-full gap-1.5">
       <div id="oaqTopSideHud" class="w-full max-w-[640px] flex items-center justify-between gap-2 px-2">
         <div id="oaqTopStats" class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold">
-          <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-rose-400/40 text-rose-200">Quan P2: <strong id="oaqTopQuan">0</strong></span>
+          <span id="oaqTopNameBadge" class="px-2 py-0.5 rounded-lg bg-rose-950/85 border border-rose-400/50 text-rose-200 inline-block">Máy</span>
+          <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-rose-400/40 text-rose-200">Quan: <strong id="oaqTopQuan">0</strong></span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-amber-400/35 text-amber-200">Quân: <strong id="oaqTopDan">0</strong></span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-red-400/40 text-red-200">Nợ: <strong id="oaqTopDebt">0</strong></span>
         </div>
         <div id="oaqTopDirControls" class="hidden flex items-center gap-1 shrink-0">
-          <button id="btnOaqTopLeft" type="button" class="px-2 py-1 rounded-full bg-rose-700 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-rose-200 transition whitespace-nowrap">← Trái</button>
-          <button id="btnOaqTopRight" type="button" class="px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-amber-200 transition whitespace-nowrap">Phải →</button>
+          <button id="btnOaqTopLeft" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-7 h-7 rounded-full bg-rose-700 hover:bg-amber-500 text-white font-extrabold text-sm leading-none border border-rose-200 transition flex items-center justify-center">←</button>
+          <button id="btnOaqTopRight" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-7 h-7 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none border border-amber-200 transition flex items-center justify-center">→</button>
           <button id="btnOaqTopLowLeft" type="button" class="hidden px-2 py-1 rounded-full bg-rose-700 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-rose-200 transition whitespace-nowrap">Sát Quan Trái</button>
           <button id="btnOaqTopLowRight" type="button" class="hidden px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-amber-200 transition whitespace-nowrap">Sát Quan Phải</button>
-          <button id="btnOaqTopCancel" type="button" class="px-2 py-1 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-bold text-[10px] sm:text-xs leading-none border border-amber-500/30 transition whitespace-nowrap">Hủy</button>
+          <button id="btnOaqTopCancel" type="button" title="Hủy" aria-label="Hủy" class="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-xs leading-none border border-amber-500/30 transition flex items-center justify-center">✕</button>
+        </div>
+      </div>
+
+      <div class="w-full max-w-[640px] flex items-center justify-center gap-2 px-2 min-h-[30px]">
+        <div id="oaqCenterDirBar" class="hidden flex items-center gap-2">
+          <button id="btnOaqCenterLeft" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-base leading-none shadow border border-sky-200 transition flex items-center justify-center">←</button>
+          <button id="btnOaqCenterRight" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-8 h-8 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-base leading-none shadow border border-amber-200 transition flex items-center justify-center">→</button>
+          <button id="btnOaqCenterLowLeft" type="button" class="hidden px-2.5 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-xs leading-none shadow border border-sky-200 transition whitespace-nowrap">Sát Quan Trái</button>
+          <button id="btnOaqCenterLowRight" type="button" class="hidden px-2.5 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs leading-none shadow border border-amber-200 transition whitespace-nowrap">Sát Quan Phải</button>
+          <button id="btnOaqCenterCancel" type="button" title="Hủy" aria-label="Hủy" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-sm leading-none border border-amber-500/30 transition flex items-center justify-center">✕</button>
         </div>
       </div>
 
@@ -1279,16 +1290,17 @@
 
       <div id="oaqBottomSideHud" class="w-full max-w-[640px] flex items-center justify-between gap-2 px-2">
         <div id="oaqBottomStats" class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold">
-          <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-sky-400/40 text-sky-200">Quan P1: <strong id="oaqBotQuan">0</strong></span>
+          <span id="oaqBotNameBadge" class="px-2 py-0.5 rounded-lg bg-sky-950/85 border border-sky-400/50 text-sky-200 inline-block">Bạn</span>
+          <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-sky-400/40 text-sky-200">Quan: <strong id="oaqBotQuan">0</strong></span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-amber-400/35 text-amber-200">Quân: <strong id="oaqBotDan">0</strong></span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-red-400/40 text-red-200">Nợ: <strong id="oaqBotDebt">0</strong></span>
         </div>
         <div id="oaqBottomDirControls" class="hidden flex items-center gap-1 shrink-0">
-          <button id="btnOaqBotLeft" type="button" class="px-2 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-sky-200 transition whitespace-nowrap">← Trái</button>
-          <button id="btnOaqBotRight" type="button" class="px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-amber-200 transition whitespace-nowrap">Phải →</button>
+          <button id="btnOaqBotLeft" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-7 h-7 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none border border-sky-200 transition flex items-center justify-center">←</button>
+          <button id="btnOaqBotRight" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-7 h-7 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none border border-amber-200 transition flex items-center justify-center">→</button>
           <button id="btnOaqBotLowLeft" type="button" class="hidden px-2 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-sky-200 transition whitespace-nowrap">Sát Quan Trái</button>
           <button id="btnOaqBotLowRight" type="button" class="hidden px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-amber-200 transition whitespace-nowrap">Sát Quan Phải</button>
-          <button id="btnOaqBotCancel" type="button" class="px-2 py-1 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-bold text-[10px] sm:text-xs leading-none border border-amber-500/30 transition whitespace-nowrap">Hủy</button>
+          <button id="btnOaqBotCancel" type="button" title="Hủy" aria-label="Hủy" class="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-xs leading-none border border-amber-500/30 transition flex items-center justify-center">✕</button>
         </div>
       </div>
     </div>
@@ -1303,11 +1315,11 @@
           <span id="turnText">Lượt đi của bạn</span>
         </div>
         <div id="oaqDirBar" class="hidden oaq-dir-bar shrink-0">
-          <button id="btnOaqDirUp" type="button" class="px-2 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-sky-200 transition whitespace-nowrap">
-            ← Trái
+          <button id="btnOaqDirUp" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-7 h-7 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none shadow border border-sky-200 transition flex items-center justify-center">
+            ←
           </button>
-          <button id="btnOaqDirDown" type="button" class="px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-amber-200 transition whitespace-nowrap">
-            Phải →
+          <button id="btnOaqDirDown" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-7 h-7 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none shadow border border-amber-200 transition flex items-center justify-center">
+            →
           </button>
           <button id="btnOaqLowLeft" type="button" class="hidden px-2 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-sky-200 transition whitespace-nowrap">
             Sát Quan Trái
@@ -1315,8 +1327,8 @@
           <button id="btnOaqLowRight" type="button" class="hidden px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-amber-200 transition whitespace-nowrap">
             Sát Quan Phải
           </button>
-          <button id="btnOaqCancelSelect" type="button" class="px-2 py-1 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-bold text-[10px] sm:text-xs leading-none border border-amber-500/30 transition whitespace-nowrap">
-            Hủy
+          <button id="btnOaqCancelSelect" type="button" title="Hủy" aria-label="Hủy" class="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-xs leading-none border border-amber-500/30 transition flex items-center justify-center">
+            ✕
           </button>
         </div>
         <button id="btnToggleMoAction" type="button" title="Mở gánh mời đối thủ ăn" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition">
@@ -1492,7 +1504,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v59 (Thống kê Quan, Quân, Nợ 2 bên trên/dưới cho mọi chế độ Ô Ăn Quan)</strong>
+            Phiên bản: <strong class="text-amber-200">v60 (Ô Ăn Quan: icon điều khiển, HUD theo chế độ & lật P2)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -2541,9 +2553,9 @@
         if (btnMoAction && btnMoActionLabel) {
           const isAITurnNow = (state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy') && state.turn === RED;
           const isOtherOnlineNow = state.gameMode === 'online' && (!state.onlineRoomId || state.turn !== state.onlinePlayerRole);
-          const canUseMoBtn = state.enforceMoRule && !isForcedResponse && !isAITurnNow && !isOtherOnlineNow && state.availableMoMoves.length > 0;
+          const canUseMoBtn = activeGameType !== 'o-an-quan' && state.enforceMoRule && !isForcedResponse && !isAITurnNow && !isOtherOnlineNow && state.availableMoMoves.length > 0;
 
-          btnMoAction.classList.toggle('hidden', !state.enforceMoRule);
+          btnMoAction.classList.toggle('hidden', activeGameType === 'o-an-quan' || !state.enforceMoRule);
           btnMoAction.disabled = !canUseMoBtn && !isSelectingMo;
           btnMoAction.classList.toggle('opacity-40', !canUseMoBtn && !isSelectingMo);
 
@@ -4672,59 +4684,70 @@
     function oaqSyncSideControls(mode, player = BLUE) {
       const topCtrl = document.getElementById('oaqTopDirControls');
       const botCtrl = document.getElementById('oaqBottomDirControls');
-      const isPvP = state.gameMode === 'pvp';
-      const isFlipped = state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED;
-      const targetIsTop = isPvP
-        ? (player === RED)
-        : (isFlipped ? player === BLUE : player === RED);
+      const centerBar = document.getElementById('oaqCenterDirBar');
+      if (topCtrl) topCtrl.classList.add('hidden');
+      if (botCtrl) botCtrl.classList.add('hidden');
 
-      const applyToBox = (box, isActiveSide, leftPrefix, rightPrefix, cancelPrefix) => {
-        if (!box) return;
-        const lBtn = document.getElementById(leftPrefix);
-        const rBtn = document.getElementById(rightPrefix);
-        const cBtn = document.getElementById(cancelPrefix);
-        const llBtn = document.getElementById(leftPrefix.replace('Left', 'LowLeft'));
-        const lrBtn = document.getElementById(rightPrefix.replace('Right', 'LowRight'));
+      const isAI = state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy';
+      const isOnlineGuest = state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED;
+      const isMyOnlineTurn = state.gameMode === 'online' && state.onlineRoomId && (
+        isOnlineGuest ? player === RED : player === BLUE
+      );
+      const shouldShowCenter = mode !== 'hide' && (
+        (state.gameMode === 'pvp') ||
+        (isOnlineGuest ? isMyOnlineTurn : (!isAI && player === BLUE))
+      );
 
-        if (mode === 'hide' || (!isPvP && !isActiveSide) || (isPvP && !isActiveSide)) {
-          box.classList.add('hidden');
-          return;
+      if (!centerBar) return;
+      if (!shouldShowCenter) {
+        centerBar.classList.add('hidden');
+        return;
+      }
+
+      const cLeft = document.getElementById('btnOaqCenterLeft');
+      const cRight = document.getElementById('btnOaqCenterRight');
+      const cLowLeft = document.getElementById('btnOaqCenterLowLeft');
+      const cLowRight = document.getElementById('btnOaqCenterLowRight');
+      const cCancel = document.getElementById('btnOaqCenterCancel');
+
+      centerBar.classList.remove('hidden');
+      centerBar.style.transform = (state.gameMode === 'pvp' && player === RED) ? 'rotate(180deg)' : 'rotate(0deg)';
+
+      if (mode === 'dir') {
+        if (cLeft) cLeft.classList.remove('hidden');
+        if (cRight) cRight.classList.remove('hidden');
+        if (cCancel) cCancel.classList.remove('hidden');
+        if (cLowLeft) cLowLeft.classList.add('hidden');
+        if (cLowRight) cLowRight.classList.add('hidden');
+      } else if (mode === 'low') {
+        const opts = oaqGetLowPebbleSpreadOptions(player);
+        if (cLeft) cLeft.classList.add('hidden');
+        if (cRight) cRight.classList.add('hidden');
+        if (cCancel) cCancel.classList.add('hidden');
+        if (cLowLeft) {
+          cLowLeft.textContent = opts.left.label;
+          cLowLeft.classList.remove('hidden');
         }
-        box.classList.remove('hidden');
-        if (mode === 'dir') {
-          if (lBtn) lBtn.classList.remove('hidden');
-          if (rBtn) rBtn.classList.remove('hidden');
-          if (cBtn) cBtn.classList.remove('hidden');
-          if (llBtn) llBtn.classList.add('hidden');
-          if (lrBtn) lrBtn.classList.add('hidden');
-        } else if (mode === 'low') {
-          const opts = oaqGetLowPebbleSpreadOptions(player);
-          if (lBtn) lBtn.classList.add('hidden');
-          if (rBtn) rBtn.classList.add('hidden');
-          if (cBtn) cBtn.classList.add('hidden');
-          if (llBtn) {
-            llBtn.textContent = opts.left.label;
-            llBtn.classList.remove('hidden');
-          }
-          if (lrBtn) {
-            lrBtn.textContent = opts.right.label;
-            lrBtn.classList.remove('hidden');
-          }
+        if (cLowRight) {
+          cLowRight.textContent = opts.right.label;
+          cLowRight.classList.remove('hidden');
         }
-      };
-
-      applyToBox(topCtrl, targetIsTop, 'btnOaqTopLeft', 'btnOaqTopRight', 'btnOaqTopCancel');
-      applyToBox(botCtrl, !targetIsTop, 'btnOaqBotLeft', 'btnOaqBotRight', 'btnOaqBotCancel');
+      }
     }
 
     function oaqHideDirBar() {
       const bar = document.getElementById('oaqDirBar');
+      const centerBar = document.getElementById('oaqCenterDirBar');
       const dirUp = document.getElementById('btnOaqDirUp');
       const dirDown = document.getElementById('btnOaqDirDown');
       const lowLeft = document.getElementById('btnOaqLowLeft');
       const lowRight = document.getElementById('btnOaqLowRight');
       const cancelBtn = document.getElementById('btnOaqCancelSelect');
       if (bar) bar.classList.add('hidden');
+      if (centerBar) {
+        centerBar.classList.add('hidden');
+        centerBar.style.transform = 'rotate(0deg)';
+      }
       if (dirUp) dirUp.classList.remove('hidden');
       if (dirDown) dirDown.classList.remove('hidden');
       if (lowLeft) lowLeft.classList.add('hidden');
@@ -5330,14 +5353,18 @@
       const isYourTurn = isOnlineGuest ? oaqState.turn === RED : oaqState.turn === BLUE;
 
       if (turnBadge && turnDot && turnText && !oaqState.gameOver) {
-        if (isYourTurn) {
+        if (state.gameMode === 'pvp') {
+          turnBadge.className = oaqState.turn === BLUE ? 'turn-badge turn-you shrink-0' : 'turn-badge turn-opp shrink-0';
+          turnDot.className = oaqState.turn === BLUE ? 'w-3 h-3 rounded-full bg-sky-400 shadow' : 'w-3 h-3 rounded-full bg-rose-400 shadow';
+          turnText.textContent = oaqState.turn === BLUE ? 'Lượt Người chơi 01' : 'Lượt Người chơi 02';
+        } else if (isYourTurn) {
           turnBadge.className = 'turn-badge turn-you shrink-0';
           turnDot.className = 'w-3 h-3 rounded-full bg-sky-400 shadow';
           turnText.textContent = 'Lượt đi của bạn';
         } else {
           turnBadge.className = 'turn-badge turn-opp shrink-0';
           turnDot.className = 'w-3 h-3 rounded-full bg-rose-400 shadow';
-          turnText.textContent = 'Lượt đi của đối thủ';
+          turnText.textContent = isAIModalMode ? 'Máy đang đi' : 'Đang chờ đối thủ';
         }
       }
 
@@ -5356,19 +5383,36 @@
       const topSide = isOnlineGuest ? BLUE : RED;
       const botSide = isOnlineGuest ? RED : BLUE;
       const isOnlineMode = state.gameMode === 'online';
-      const topLabelPrefix = isAIModalMode ? 'Máy' : (isOnlineMode ? 'Đối thủ' : (topSide === BLUE ? 'P1' : 'P2'));
-      const botLabelPrefix = isAIModalMode ? 'Bạn' : (isOnlineMode ? 'Bạn' : (botSide === BLUE ? 'P1' : 'P2'));
+      const topNameText = isAIModalMode ? 'Máy' : (isOnlineMode ? 'Đối thủ' : 'Người chơi 02');
+      const botNameText = isAIModalMode ? 'Bạn' : (isOnlineMode ? 'Bạn' : 'Người chơi 01');
+
+      const topNameBadge = document.getElementById('oaqTopNameBadge');
+      const botNameBadge = document.getElementById('oaqBotNameBadge');
+      if (topNameBadge) {
+        topNameBadge.textContent = topNameText;
+        topNameBadge.style.transform = state.gameMode === 'pvp' ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+      if (botNameBadge) {
+        botNameBadge.textContent = botNameText;
+        botNameBadge.style.transform = 'rotate(0deg)';
+      }
+      if (topStatsEl) {
+        topStatsEl.style.transform = state.gameMode === 'pvp' ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+      if (botStatsEl) {
+        botStatsEl.style.transform = 'rotate(0deg)';
+      }
 
       if (topQuanEl) {
         topQuanEl.textContent = String((oaqState.quanCaptured && oaqState.quanCaptured[topSide]) || 0);
-        if (topQuanEl.parentElement) topQuanEl.parentElement.firstChild.textContent = `Quan (${topLabelPrefix}): `;
+        if (topQuanEl.parentElement) topQuanEl.parentElement.firstChild.textContent = 'Quan: ';
       }
       if (topDanEl) topDanEl.textContent = String(oaqState.scores[topSide] || 0);
       if (topDebtEl) topDebtEl.textContent = String((oaqState.debt && oaqState.debt[topSide]) || 0);
 
       if (botQuanEl) {
         botQuanEl.textContent = String((oaqState.quanCaptured && oaqState.quanCaptured[botSide]) || 0);
-        if (botQuanEl.parentElement) botQuanEl.parentElement.firstChild.textContent = `Quan (${botLabelPrefix}): `;
+        if (botQuanEl.parentElement) botQuanEl.parentElement.firstChild.textContent = 'Quan: ';
       }
       if (botDanEl) botDanEl.textContent = String(oaqState.scores[botSide] || 0);
       if (botDebtEl) botDebtEl.textContent = String((oaqState.debt && oaqState.debt[botSide]) || 0);
@@ -5769,6 +5813,43 @@
       };
       bindSideCancel('btnOaqTopCancel');
       bindSideCancel('btnOaqBotCancel');
+
+      const btnCenterLeft = document.getElementById('btnOaqCenterLeft');
+      const btnCenterRight = document.getElementById('btnOaqCenterRight');
+      const btnCenterLowLeft = document.getElementById('btnOaqCenterLowLeft');
+      const btnCenterLowRight = document.getElementById('btnOaqCenterLowRight');
+      const btnCenterCancel = document.getElementById('btnOaqCenterCancel');
+      if (btnCenterLeft) {
+        btnCenterLeft.addEventListener('click', () => {
+          if (oaqState.selectedPit === null) return;
+          oaqExecuteMove(oaqState.selectedPit, oaqResolveDirFromButton(true));
+        });
+      }
+      if (btnCenterRight) {
+        btnCenterRight.addEventListener('click', () => {
+          if (oaqState.selectedPit === null) return;
+          oaqExecuteMove(oaqState.selectedPit, oaqResolveDirFromButton(false));
+        });
+      }
+      if (btnCenterLowLeft) {
+        btnCenterLowLeft.addEventListener('click', () => {
+          const p = oaqState.pendingLowSpreadPlayer;
+          if (p) oaqStartLowPebbleSpread(p, 'left');
+        });
+      }
+      if (btnCenterLowRight) {
+        btnCenterLowRight.addEventListener('click', () => {
+          const p = oaqState.pendingLowSpreadPlayer;
+          if (p) oaqStartLowPebbleSpread(p, 'right');
+        });
+      }
+      if (btnCenterCancel) {
+        btnCenterCancel.addEventListener('click', () => {
+          oaqState.selectedPit = null;
+          oaqHideDirBar();
+          oaqRender();
+        });
+      }
 
       // Điều hướng nút Ván mới / Đi lại / Chơi lại khi đang ở Ô Ăn Quan
       const btnNew = document.getElementById('btnNewGame');
