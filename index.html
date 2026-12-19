@@ -1,1090 +1,240 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Ô Ăn Quan — PWA Dân Gian Việt Nam</title>
-
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Ô Ăn Quan" />
-  <meta name="theme-color" content="#22140a" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" />
-  <link id="pwaManifestLink" rel="manifest" />
-
-  <style>
-    :root {
-      --bg-deep: #1d1108;
-      --wood-outer: #6e4522;
-      --wood-surface: #d7ad72;
-      --wood-pit: #c39356;
-      --hairline: rgba(58, 33, 12, 0.72);
-      --hairline-gold: rgba(251, 191, 36, 0.42);
-      --ink-light: #fef3c7;
-      --ink-muted: rgba(254, 243, 199, 0.72);
-      --p1-accent: #38bdf8;
-      --p2-accent: #fb7185;
-      --ok: #34d399;
-      --warn: #fbbf24;
+<!-- ... existing code ... -->
+    body.oaq-auto-landscape .oaq-board-stage {
+      flex-direction: row !important;
+      align-items: stretch !important;
+      width: min(94%, 640px) !important;
+      height: calc(100% - 22px) !important;
+      max-height: 228px !important;
+      padding: 0.42rem !important;
+      gap: 0.36rem !important;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
+    body.oaq-auto-landscape.has-chat-panel .oaq-board-stage {
+      width: min(90%, 600px) !important;
+      height: calc(100% - 20px) !important;
+      max-height: 205px !important;
     }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(217, 167, 96, 0.14), transparent 52%),
-        radial-gradient(circle at 50% 100%, rgba(185, 43, 39, 0.12), transparent 48%),
-        var(--bg-deep);
-      color: var(--ink-light);
-      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+<!-- ... existing code ... -->
+      transition: left 0.46s cubic-bezier(0.22, 1, 0.36, 1), top 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      opacity: 0;
     }
-
-    .app-shell {
-      width: 100%;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      padding-top: max(8px, env(safe-area-inset-top));
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
-      padding-left: max(8px, env(safe-area-inset-left));
-      padding-right: max(8px, env(safe-area-inset-right));
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    /* Compact top bar */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #fde68a;
-      white-space: nowrap;
-    }
-
-    .mode-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline-gold);
-      background: rgba(245, 158, 11, 0.16);
-      color: #fde68a;
-      white-space: nowrap;
-    }
-
-    .mode-pill.pvp {
-      border-color: rgba(56, 189, 248, 0.55);
-      background: rgba(56, 189, 248, 0.16);
-      color: #bae6fd;
-    }
-
-    .toolbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn {
-      border: 1px solid var(--hairline-gold);
-      background: rgba(48, 28, 13, 0.9);
-      color: var(--ink-light);
-      border-radius: 10px;
-      padding: 5px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-
-    .btn:active { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.38; pointer-events: none; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #1c1006;
-      border-color: #fde68a;
-    }
-
-    .btn-dir-left {
-      background: rgba(2, 132, 199, 0.9);
-      border-color: #bae6fd;
-      color: #fff;
-    }
-
-    .btn-dir-right {
-      background: rgba(217, 119, 6, 0.92);
-      border-color: #fde68a;
-      color: #fff;
-    }
-
-    /* Separate Player HUDs (Top = Player 2 / AI, Bottom = Player 1) */
-    .player-hud {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      background: rgba(39, 22, 10, 0.88);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .player-hud.is-top.pvp-orient {
-      transform: rotate(180deg);
-    }
-
-    .player-hud.active-p1 {
-      border-color: var(--p1-accent);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
-    }
-
-    .player-hud.active-p2 {
-      border-color: var(--p2-accent);
-      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35);
-    }
-
-    .hud-identity {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .hud-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .hud-name {
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .hud-turn-tag {
-      font-size: 9px;
-      font-weight: 800;
-      text-transform: uppercase;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(250, 204, 21, 0.2);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.5);
-      white-space: nowrap;
-    }
-
-    .hud-debt-tag {
-      font-size: 9px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(244, 63, 94, 0.22);
-      color: #fecdd3;
-      border: 1px solid rgba(251, 113, 133, 0.5);
-      white-space: nowrap;
-    }
-
-    .hud-metrics {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .metric-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1.05;
-    }
-
-    .metric-label {
-      font-size: 9px;
-      color: var(--ink-muted);
-      text-transform: uppercase;
-    }
-
-    .metric-val {
-      font-size: 13px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .metric-val.total {
-      color: #fde68a;
-    }
-
-    /* Ultra-thin hairline board frame */
-    .board-frame {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 20px;
-      background: linear-gradient(160deg, rgba(145, 92, 42, 0.65), rgba(66, 38, 15, 0.85));
-      border: 1px solid var(--hairline);
-      box-shadow: inset 0 1px 0 rgba(255, 232, 192, 0.22), 0 10px 24px rgba(0, 0, 0, 0.5);
-    }
-
-    .pits-grid {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: repeat(5, 1fr);
-      gap: 3px;
-    }
-
-    .pit {
-      position: relative;
-      border-radius: 10px;
-      background: radial-gradient(circle at 50% 45%, rgba(255, 245, 225, 0.22), rgba(124, 77, 30, 0.45));
-      border: 1px solid var(--hairline);
-      box-shadow: inset 0 3px 8px rgba(34, 17, 4, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      cursor: default;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    .pit.quan {
-      flex: 0 0 auto;
-      height: 62px;
-      border-radius: 26px;
-      background: radial-gradient(circle at 50% 42%, rgba(255, 248, 230, 0.26), rgba(104, 62, 22, 0.52));
-      border: 1.25px solid var(--hairline);
-    }
-
-    .pit.playable {
-      cursor: pointer;
-    }
-
-    .pit.playable:hover {
-      border-color: rgba(253, 224, 71, 0.75);
-    }
-
-    .pit.selected {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 1.5px #38bdf8, inset 0 3px 8px rgba(14, 165, 233, 0.35);
-      transform: scale(1.015);
-    }
-
-    .pit.animating {
-      border-color: #fde047;
-      box-shadow: 0 0 0 1.5px #fde047, inset 0 3px 8px rgba(250, 204, 21, 0.32);
-    }
-
-    .pit-badge {
-      position: absolute;
-      bottom: 3px;
-      right: 5px;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 999px;
-      background: rgba(24, 13, 5, 0.82);
-      color: #fef3c7;
-      border: 1px solid rgba(251, 191, 36, 0.32);
-      pointer-events: none;
-    }
-
-    .pit-owner-tag {
-      position: absolute;
-      top: 3px;
-      left: 5px;
-      font-size: 8px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: rgba(58, 33, 12, 0.75);
-      pointer-events: none;
-    }
-
-    .pebble {
-      position: absolute;
-      border-radius: 999px;
-      pointer-events: none;
-      box-shadow: inset -2px -2px 3px rgba(38, 20, 6, 0.45), inset 1.5px 1.5px 2px rgba(255, 252, 240, 0.65), 0 1.5px 2.5px rgba(0, 0, 0, 0.35);
-    }
-
-    .pebble.dan {
-      width: 10px;
-      height: 8px;
-      background: radial-gradient(circle at 32% 28%, #f8f2e6, #cbb38f 62%, #7d5f3b 100%);
-    }
-
-    .pebble.quan {
-      width: 34px;
-      height: 24px;
-      background: radial-gradient(circle at 32% 26%, #fff7d6, #e2ba6a 55%, #8b5e20 100%);
-    }
-
-    /* Action / status dock */
-    .dock {
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 6px 8px;
-      border-radius: 12px;
-      background: rgba(34, 19, 9, 0.92);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-    }
-
-    .dock-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      min-height: 28px;
-    }
-
-    .status-text {
-      font-size: 11px;
-      color: var(--ink-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .hand-pill {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(250, 204, 21, 0.2);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.55);
-      white-space: nowrap;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      width: 100%;
-      max-width: 380px;
-      border-radius: 18px;
-      padding: 16px;
-      background: linear-gradient(180deg, #3c2412, #26160b);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: #fde68a;
-      margin: 0 0 8px;
-    }
-
-    .modal-body {
-      font-size: 12px;
-      line-height: 1.55;
-      color: rgba(254, 243, 199, 0.9);
-      margin-bottom: 12px;
-    }
-
-    .seg-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .seg-btn {
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      background: rgba(18, 10, 5, 0.7);
-      color: var(--ink-light);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: #f59e0b;
-      color: #1d1108;
-      border-color: #fde68a;
-    }
-  </style>
-</head>
-<body>
-  <div class="app-shell">
-    <!-- Top control bar -->
-    <header class="top-bar">
-      <div class="brand">
-        <span class="brand-title">Ô Ăn Quan</span>
-        <span id="modePill" class="mode-pill">Đấu Máy</span>
+<!-- ... existing code ... -->
+    <!-- Hàng 3: 2 ô chỉ số quân căn giữa -->
+    <div id="headerScoresRow" class="w-full flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <div id="pillPlayerBlue" class="flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-xl parchment-panel border-2 border-sky-400/80 transition">
+        <span id="dotScoreBlue" class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-blue-600 border border-blue-200 inline-block"></span>
+        <span id="labelScoreYou" class="text-[11px] sm:text-xs font-semibold text-sky-200">Bạn</span>
+        <span id="scoreBlue" class="text-sm sm:text-base font-extrabold text-white leading-none">8</span>
       </div>
-      <div class="toolbar-actions">
-        <button id="btnModeSwitch" class="btn" type="button" title="Đổi chế độ">2 Người</button>
-        <button id="btnUndo" class="btn" type="button" disabled>Đi lại</button>
-        <button id="btnRules" class="btn" type="button">Luật</button>
-        <button id="btnNewGame" class="btn btn-primary" type="button">Ván mới</button>
-      </div>
-    </header>
 
-    <!-- Player 2 / AI HUD (Top edge) -->
-    <section id="hudP2" class="player-hud is-top" aria-label="Thông tin Người chơi 2">
-      <div class="hud-identity">
-        <span class="hud-dot" style="background: var(--p2-accent);"></span>
-        <span id="nameP2" class="hud-name">Máy (Đỏ)</span>
-        <span id="turnTagP2" class="hud-turn-tag" style="display:none;">Lượt</span>
-        <span id="debtTagP2" class="hud-debt-tag" style="display:none;">Nợ 0</span>
+      <div id="pillPlayerRed" class="flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-xl parchment-panel border border-amber-500/25 transition">
+        <span id="dotScoreRed" class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-700 border border-red-200 inline-block"></span>
+        <span id="labelScoreOpp" class="text-[11px] sm:text-xs font-semibold text-rose-200">Đối thủ</span>
+        <span id="scoreRed" class="text-sm sm:text-base font-extrabold text-white leading-none">8</span>
       </div>
-      <div class="hud-metrics">
-        <div class="metric-box"><span class="metric-label">Dân</span><span id="danP2" class="metric-val">0</span></div>
-        <div class="metric-box"><span class="metric-label">Quan</span><span id="quanP2" class="metric-val">0</span></div>
-        <div class="metric-box"><span class="metric-label">Tổng</span><span id="totalP2" class="metric-val total">0</span></div>
-      </div>
-    </section>
 
-    <!-- Hairline Ô Ăn Quan Board -->
-    <main class="board-frame">
-      <div id="pitTopQuan" class="pit quan" data-pit="0"></div>
-      <div id="pitsGrid" class="pits-grid"></div>
-      <div id="pitBotQuan" class="pit quan" data-pit="6"></div>
-    </main>
-
-    <!-- Player 1 HUD (Bottom edge) -->
-    <section id="hudP1" class="player-hud" aria-label="Thông tin Người chơi 1">
-      <div class="hud-identity">
-        <span class="hud-dot" style="background: var(--p1-accent);"></span>
-        <span id="nameP1" class="hud-name">Bạn (Xanh)</span>
-        <span id="turnTagP1" class="hud-turn-tag">Lượt</span>
-        <span id="debtTagP1" class="hud-debt-tag" style="display:none;">Nợ 0</span>
+      <div id="pillOaqOppQuan" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-xl parchment-panel border border-rose-400/60 transition">
+        <span class="text-[11px] sm:text-xs font-semibold text-rose-200">Quan ĐT</span>
+        <span id="scoreOaqOppQuan" class="text-sm sm:text-base font-extrabold text-white leading-none">0</span>
       </div>
-      <div class="hud-metrics">
-        <div class="metric-box"><span class="metric-label">Dân</span><span id="danP1" class="metric-val">0</span></div>
-        <div class="metric-box"><span class="metric-label">Quan</span><span id="quanP1" class="metric-val">0</span></div>
-        <div class="metric-box"><span class="metric-label">Tổng</span><span id="totalP1" class="metric-val total">0</span></div>
-      </div>
-    </section>
 
-    <!-- Dock: direction controls + 5-piece borrow actions + status -->
-    <footer class="dock">
-      <div class="dock-row">
-        <div id="dirControls" style="display:none; gap:6px; align-items:center;">
-          <button id="btnDirCCW" class="btn btn-dir-left" type="button">↺ Rải ngược</button>
-          <button id="btnDirCW" class="btn btn-dir-right" type="button">↻ Rải xuôi</button>
-          <button id="btnCancelPick" class="btn" type="button">Hủy</button>
-        </div>
-        <div id="borrowControls" style="display:none; gap:6px; align-items:center;">
-          <button id="btnBorrow5" class="btn btn-primary" type="button">Vay 5 quân rải đều</button>
-          <button id="btnPassEnd" class="btn" type="button">Chốt ván</button>
-        </div>
-        <span id="handPill" class="hand-pill" style="display:none;">Trên tay: 0</span>
+      <div id="pillOaqOppDan" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-xl parchment-panel border border-rose-400/35 transition">
+        <span class="text-[11px] sm:text-xs font-semibold text-rose-100">Quân ĐT</span>
+        <span id="scoreOaqOppDan" class="text-sm sm:text-base font-extrabold text-white leading-none">0</span>
       </div>
-      <div id="statusText" class="status-text">Chọn một ô dân bên bạn để rải quân.</div>
-    </footer>
-  </div>
-
-  <!-- Mode & Rules Modal -->
-  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h2 id="modalTitle" class="modal-title">Chế độ chơi</h2>
-      <div id="modalBody" class="modal-body"></div>
-      <div id="modalActions" style="display:flex; justify-content:flex-end; gap:8px;"></div>
     </div>
-  </div>
-
-  <script>
-    (() => {
-      const P1 = 1; // Bottom side (pits 7..11)
-      const P2 = 2; // Top side (pits 1..5)
-      const QUAN_VALUE = 10;
-      const P1_PITS = [7, 8, 9, 10, 11];
-      const P2_PITS = [1, 2, 3, 4, 5];
-
-      const state = {
-        mode: 'ai', // 'ai' | 'pvp'
-        faceToFace: true,
-        pits: [],
-        turn: P1,
-        selectedPit: null,
-        animPit: null,
-        hand: 0,
-        animating: false,
-        gameOver: false,
-        history: [],
-        stats: {
-          [P1]: { dan: 0, quan: 0, debt: 0 },
-          [P2]: { dan: 0, quan: 0, debt: 0 }
-        },
-        borrowPromptFor: null,
-        aiTimer: null,
-        animTimer: null
-      };
-
-      const el = {
-        modePill: document.getElementById('modePill'),
-        btnModeSwitch: document.getElementById('btnModeSwitch'),
-        btnUndo: document.getElementById('btnUndo'),
-        btnRules: document.getElementById('btnRules'),
-        btnNewGame: document.getElementById('btnNewGame'),
-        hudP1: document.getElementById('hudP1'),
-        hudP2: document.getElementById('hudP2'),
-        nameP1: document.getElementById('nameP1'),
-        nameP2: document.getElementById('nameP2'),
-        turnTagP1: document.getElementById('turnTagP1'),
-        turnTagP2: document.getElementById('turnTagP2'),
-        debtTagP1: document.getElementById('debtTagP1'),
-        debtTagP2: document.getElementById('debtTagP2'),
-        danP1: document.getElementById('danP1'),
-        quanP1: document.getElementById('quanP1'),
-        totalP1: document.getElementById('totalP1'),
-        danP2: document.getElementById('danP2'),
-        quanP2: document.getElementById('quanP2'),
-        totalP2: document.getElementById('totalP2'),
-        pitTopQuan: document.getElementById('pitTopQuan'),
-        pitBotQuan: document.getElementById('pitBotQuan'),
-        pitsGrid: document.getElementById('pitsGrid'),
-        dirControls: document.getElementById('dirControls'),
-        borrowControls: document.getElementById('borrowControls'),
-        btnDirCCW: document.getElementById('btnDirCCW'),
-        btnDirCW: document.getElementById('btnDirCW'),
-        btnCancelPick: document.getElementById('btnCancelPick'),
-        btnBorrow5: document.getElementById('btnBorrow5'),
-        btnPassEnd: document.getElementById('btnPassEnd'),
-        handPill: document.getElementById('handPill'),
-        statusText: document.getElementById('statusText'),
-        modalBackdrop: document.getElementById('modalBackdrop'),
-        modalTitle: document.getElementById('modalTitle'),
-        modalBody: document.getElementById('modalBody'),
-        modalActions: document.getElementById('modalActions')
-      };
-
-      function createInitialPits() {
-        return Array.from({ length: 12 }, (_, idx) => (
-          idx === 0 || idx === 6 ? { dan: 0, quan: 1 } : { dan: 5, quan: 0 }
-        ));
+  </header>
+<!-- ... existing code ... -->
+      // Hiện/ẩn bảng Phòng Online & Ô chat trên màn hình chính
+      const isOnlineMode = state.gameMode === 'online';
+      const isAIMode = state.gameMode === 'ai-master' || state.gameMode === 'ai-hard' || state.gameMode === 'ai-easy';
+      const aiDiffField = document.getElementById('aiDifficultyField');
+      if (aiDiffField) {
+        aiDiffField.classList.toggle('hidden', !isAIMode);
       }
+      document.getElementById('onlineRoomPanel').classList.toggle('hidden', !isOnlineMode);
+<!-- ... existing code ... -->
+    function setupIOSWebAppAssets() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          // Nền gỗ sẫm bo tròn
+          const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+          bgGrad.addColorStop(0, '#6e421d');
+          bgGrad.addColorStop(1, '#2b1809');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, 512, 512);
 
-      function clonePits(pits) {
-        return pits.map(p => ({ dan: p.dan, quan: p.quan }));
-      }
+          // Mặt bàn cờ gỗ sáng ở giữa
+          ctx.fillStyle = '#ddb47a';
+          ctx.beginPath();
+          ctx.roundRect(42, 42, 428, 428, 44);
+          ctx.fill();
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = '#8a5629';
+          ctx.stroke();
 
-      function pitTotal(pit) {
-        return pit.dan + pit.quan * QUAN_VALUE;
-      }
-
-      function sideDanSum(pits, player) {
-        const list = player === P1 ? P1_PITS : P2_PITS;
-        return list.reduce((sum, i) => sum + pits[i].dan, 0);
-      }
-
-      function playerTotalScore(player) {
-        const st = state.stats[player];
-        return st.dan + st.quan * QUAN_VALUE - st.debt;
-      }
-
-      function playerLabel(player) {
-        if (player === P1) return state.mode === 'pvp' ? 'Người 1' : 'Bạn';
-        return state.mode === 'pvp' ? 'Người 2' : 'Máy';
-      }
-
-      function setStatus(msg) {
-        el.statusText.textContent = msg;
-      }
-
-      function saveSnapshot() {
-        state.history.push({
-          pits: clonePits(state.pits),
-          turn: state.turn,
-          stats: {
-            [P1]: { ...state.stats[P1] },
-            [P2]: { ...state.stats[P2] }
-          }
-        });
-      }
-
-      function clearTimers() {
-        if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
-        if (state.animTimer) { clearTimeout(state.animTimer); state.animTimer = null; }
-      }
-
-      function startNewGame() {
-        clearTimers();
-        state.pits = createInitialPits();
-        state.turn = P1;
-        state.selectedPit = null;
-        state.animPit = null;
-        state.hand = 0;
-        state.animating = false;
-        state.gameOver = false;
-        state.borrowPromptFor = null;
-        state.history = [];
-        state.stats = {
-          [P1]: { dan: 0, quan: 0, debt: 0 },
-          [P2]: { dan: 0, quan: 0, debt: 0 }
-        };
-        closeModal();
-        render();
-        setStatus(state.mode === 'pvp'
-          ? 'Chế độ 2 Người: Người 1 (dưới) đi trước.'
-          : 'Đấu với Máy: Bạn (dưới) đi trước.');
-      }
-
-      function planMove(pitsStart, startIdx, dir) {
-        const pits = clonePits(pitsStart);
-        const steps = [];
-        let cur = startIdx;
-        let hand = pits[cur].dan;
-        if (hand <= 0) return null;
-
-        pits[cur].dan = 0;
-        steps.push({ type: 'pick', pit: cur, hand });
-
-        let guard = 0;
-        while (guard++ < 120) {
-          while (hand > 0) {
-            cur = (cur + dir + 12) % 12;
-            pits[cur].dan += 1;
-            hand -= 1;
-            steps.push({ type: 'drop', pit: cur, hand });
+          // Lưới bàn cờ 5x5 đầy đủ (đường ngang, dọc & chéo)
+          const min = 100;
+          const step = 78;
+          ctx.strokeStyle = '#3b220d';
+          ctx.lineCap = 'round';
+          for (let i = 0; i < 5; i++) {
+            const p = min + i * step;
+            ctx.lineWidth = (i === 0 || i === 4) ? 8 : 5;
+            ctx.beginPath();
+            ctx.moveTo(min, p);
+            ctx.lineTo(min + 4 * step, p);
+            ctx.moveTo(p, min);
+            ctx.lineTo(p, min + 4 * step);
+            ctx.stroke();
           }
 
-          const next = (cur + dir + 12) % 12;
-          const isQuan = next === 0 || next === 6;
-          if (!isQuan && pits[next].dan > 0) {
-            hand = pits[next].dan;
-            pits[next].dan = 0;
-            cur = next;
-            steps.push({ type: 'pick', pit: cur, hand });
-            continue;
-          }
+          // Các đường chéo chính & hình thoi bàn cờ
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(min, min);
+          ctx.lineTo(min + 4 * step, min + 4 * step);
+          ctx.moveTo(min + 4 * step, min);
+          ctx.lineTo(min, min + 4 * step);
+          ctx.moveTo(min + 2 * step, min);
+          ctx.lineTo(min + 4 * step, min + 2 * step);
+          ctx.lineTo(min + 2 * step, min + 4 * step);
+          ctx.lineTo(min, min + 2 * step);
+          ctx.closePath();
+          ctx.stroke();
 
-          if (pitTotal(pits[next]) === 0) {
-            let emptyIdx = next;
-            while (guard++ < 140) {
-              const eatIdx = (emptyIdx + dir + 12) % 12;
-              const pts = pitTotal(pits[eatIdx]);
-              if (pts <= 0) break;
-              const capDan = pits[eatIdx].dan;
-              const capQuan = pits[eatIdx].quan;
-              pits[eatIdx].dan = 0;
-              pits[eatIdx].quan = 0;
-              steps.push({ type: 'eat', pit: eatIdx, dan: capDan, quan: capQuan, pts });
-              const afterEat = (eatIdx + dir + 12) % 12;
-              if (pitTotal(pits[afterEat]) === 0) {
-                emptyIdx = afterEat;
-              } else {
-                break;
+          // Các quân cờ nổi bật trên giao điểm bàn cờ
+          const drawPiece = (r, c, fill, stroke) => {
+            const px = min + c * step;
+            const py = min + r * step;
+            ctx.fillStyle = fill;
+            ctx.beginPath();
+            ctx.arc(px, py, 21, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = stroke;
+            ctx.stroke();
+          };
+          drawPiece(0, 1, '#b92b27', '#fecaca');
+          drawPiece(0, 3, '#b92b27', '#fecaca');
+          drawPiece(2, 2, '#b92b27', '#fecaca');
+          drawPiece(4, 1, '#1e40af', '#93c5fd');
+          drawPiece(4, 3, '#1e40af', '#93c5fd');
+          drawPiece(3, 2, '#1e40af', '#93c5fd');
+<!-- ... existing code ... -->
+      if (hand <= 0) return null;
+      steps.push({ type: 'pick', pitIdx: cur, hand, delay: 750 });
+
+      let safety = 0;
+      while (safety < 200) {
+        safety++;
+        while (hand > 0) {
+          cur = (cur + dir + 12) % 12;
+          pits[cur].dan += 1;
+          hand -= 1;
+          steps.push({ type: 'drop', pitIdx: cur, hand, delay: 733 });
+        }
+
+        const nextIdx = (cur + dir + 12) % 12;
+        const nextPit = pits[nextIdx];
+
+        // Nếu ô tiếp theo có quân dân (không phải ô quan): bốc đi tiếp
+        // (bao gồm cả trường hợp quân cuối cùng vừa rơi vào ô quan)
+        if (nextIdx !== 0 && nextIdx !== 6 && nextPit.dan > 0) {
+          hand = nextPit.dan;
+          nextPit.dan = 0;
+          cur = nextIdx;
+          steps.push({ type: 'pick', pitIdx: cur, hand, delay: 792 });
+          continue;
+        }
+
+        // Nếu ô tiếp theo trống: ăn ô kế tiếp (và ăn dây chuyền nếu sau đó lại gặp ô trống)
+        if (oaqPitPoints(nextPit) === 0) {
+          let emptyIdx = nextIdx;
+          while (true) {
+            const eatIdx = (emptyIdx + dir + 12) % 12;
+            const eatPit = pits[eatIdx];
+            const pts = oaqPitPoints(eatPit);
+            if (pts > 0) {
+              const eQuan = eatPit.quan || 0;
+              gained += pts;
+              quanGained += eQuan;
+              eatPit.dan = 0;
+              eatPit.quan = 0;
+              steps.push({ type: 'eat', pitIdx: eatIdx, delta: pts, quanDelta: eQuan, delay: 833 });
+              const afterEatIdx = (eatIdx + dir + 12) % 12;
+              if (oaqPitPoints(pits[afterEatIdx]) === 0) {
+                emptyIdx = afterEatIdx;
+                continue;
               }
             }
-          }
-          break;
-        }
-
-        const totalCaptured = steps
-          .filter(s => s.type === 'eat')
-          .reduce((acc, s) => acc + s.pts, 0);
-
-        return { steps, finalPits: pits, totalCaptured };
-      }
-
-      function applyCaptured(player, capDan, capQuan) {
-        const opp = player === P1 ? P2 : P1;
-        let pts = capDan + capQuan * QUAN_VALUE;
-        if (pts <= 0) return;
-
-        if (state.stats[player].debt > 0) {
-          const repay = Math.min(state.stats[player].debt, pts);
-          state.stats[player].debt -= repay;
-          state.stats[opp].dan += repay;
-          pts -= repay;
-        }
-
-        if (pts > 0) {
-          state.stats[player].quan += capQuan;
-          state.stats[player].dan += capDan;
-        }
-      }
-
-      function checkQuansEmpty() {
-        return pitTotal(state.pits[0]) === 0 && pitTotal(state.pits[6]) === 0;
-      }
-
-      function finishGame(reason = 'Hai Ô Quan đã hết quân.') {
-        state.gameOver = true;
-        state.animating = false;
-        state.selectedPit = null;
-        state.borrowPromptFor = null;
-
-        // Tally remaining dân on each player's side
-        for (const i of P1_PITS) {
-          state.stats[P1].dan += state.pits[i].dan + state.pits[i].quan * QUAN_VALUE;
-          state.pits[i] = { dan: 0, quan: 0 };
-        }
-        for (const i of P2_PITS) {
-          state.stats[P2].dan += state.pits[i].dan + state.pits[i].quan * QUAN_VALUE;
-          state.pits[i] = { dan: 0, quan: 0 };
-        }
-
-        const s1 = playerTotalScore(P1);
-        const s2 = playerTotalScore(P2);
-        const outcome = s1 > s2
-          ? `${playerLabel(P1)} thắng!`
-          : s2 > s1
-            ? `${playerLabel(P2)} thắng!`
-            : 'Hòa nhau!';
-
-        render();
-        openModal(
-          `Kết thúc — ${outcome}`,
-          `${reason}<br><strong>${playerLabel(P1)}:</strong> ${s1} điểm &nbsp;|&nbsp; <strong>${playerLabel(P2)}:</strong> ${s2} điểm`,
-          [{ label: 'Chơi ván mới', primary: true, onClick: startNewGame }]
-        );
-      }
-
-      function executeMove(startIdx, dir) {
-        if (state.animating || state.gameOver) return;
-        const plan = planMove(state.pits, startIdx, dir);
-        if (!plan) return;
-
-        saveSnapshot();
-        state.selectedPit = null;
-        state.borrowPromptFor = null;
-        state.animating = true;
-        state.history = state.history; // keep snapshot
-
-        const mover = state.turn;
-        const simPits = clonePits(state.pits);
-        let idx = 0;
-
-        setStatus(`${playerLabel(mover)} rải từ ô ${startIdx}...`);
-
-        const stepTick = () => {
-          if (idx >= plan.steps.length) {
-            state.pits = plan.finalPits;
-            state.animPit = null;
-            state.hand = 0;
-            state.animating = false;
-
-            if (checkQuansEmpty()) {
-              finishGame();
-              return;
-            }
-
-            state.turn = mover === P1 ? P2 : P1;
-            render();
-            handleTurnStart();
-            return;
-          }
-
-          const st = plan.steps[idx++];
-          state.animPit = st.pit;
-
-          if (st.type === 'pick') {
-            simPits[st.pit].dan = 0;
-            state.hand = st.hand;
-          } else if (st.type === 'drop') {
-            simPits[st.pit].dan += 1;
-            state.hand = st.hand;
-          } else if (st.type === 'eat') {
-            simPits[st.pit] = { dan: 0, quan: 0 };
-            applyCaptured(mover, st.dan, st.quan);
-            setStatus(`${playerLabel(mover)} ăn ${st.pts} điểm tại ô ${st.pit}!`);
-          }
-
-          state.pits = clonePits(simPits);
-          render();
-          state.animTimer = setTimeout(stepTick, 130);
-        };
-
-        stepTick();
-      }
-
-      function borrowFiveAndSpread(player) {
-        const opp = player === P1 ? P2 : P1;
-        const list = player === P1 ? P1_PITS : P2_PITS;
-
-        // Prefer taking from own captured pool first, otherwise borrow 5 from opponent (tracked as debt)
-        if (state.stats[player].dan >= 5) {
-          state.stats[player].dan -= 5;
-        } else {
-          state.stats[opp].dan = Math.max(0, state.stats[opp].dan - 5);
-          state.stats[player].debt += 5;
-        }
-
-        list.forEach(i => { state.pits[i].dan += 1; });
-        state.borrowPromptFor = null;
-        render();
-        setStatus(`${playerLabel(player)} đã vay 5 quân rải đều. Chọn ô để đi.`);
-      }
-
-      function handleTurnStart() {
-        if (state.gameOver) return;
-        const cur = state.turn;
-        if (sideDanSum(state.pits, cur) === 0) {
-          if (state.mode === 'ai' && cur === P2) {
-            if (state.stats[P2].dan >= 5 || state.stats[P1].dan >= 5) {
-              borrowFiveAndSpread(P2);
-              scheduleAI();
-            } else {
-              finishGame('Hết quân để vay — chốt điểm.');
-            }
-            return;
-          }
-          state.borrowPromptFor = cur;
-          render();
-          setStatus(`${playerLabel(cur)} hết dân trên hàng: vay 5 quân rải đều hoặc chốt ván.`);
-          return;
-        }
-
-        if (state.mode === 'ai' && cur === P2) {
-          scheduleAI();
-        } else {
-          setStatus(`Lượt của ${playerLabel(cur)}.`);
-        }
-      }
-
-      function scheduleAI() {
-        setStatus('Máy đang tính nước đi...');
-        state.aiTimer = setTimeout(() => {
-          if (state.gameOver || state.turn !== P2 || state.animating) return;
-          let best = { pit: P2_PITS[0], dir: 1, score: -1 };
-          for (const pit of P2_PITS) {
-            if (state.pits[pit].dan <= 0) continue;
-            for (const dir of [1, -1]) {
-              const sim = planMove(state.pits, pit, dir);
-              if (!sim) continue;
-              const score = sim.totalCaptured * 10 + Math.random();
-              if (score > best.score) best = { pit, dir, score };
-            }
-          }
-          executeMove(best.pit, best.dir);
-        }, 420);
-      }
-
-      function renderPebbles(pitEl, pit, idx) {
-        const isQuan = idx === 0 || idx === 6;
-        const frag = document.createDocumentFragment();
-        const quanCount = Math.min(pit.quan, 3);
-        for (let i = 0; i < quanCount; i++) {
-          const s = document.createElement('span');
-          s.className = 'pebble quan';
-          s.style.left = `${35 + i * 16}%`;
-          s.style.top = `${35 + (i % 2) * 14}%`;
-          s.style.transform = `translate(-50%, -50%) rotate(${(i - 1) * 18}deg)`;
-          frag.appendChild(s);
-        }
-        const danCount = Math.min(pit.dan, 14);
-        for (let i = 0; i < danCount; i++) {
-          const s = document.createElement('span');
-          s.className = 'pebble dan';
-          const angle = i * 2.39996;
-          const radius = 14 + (i % 4) * 7;
-          s.style.left = `${50 + Math.cos(angle) * radius}%`;
-          s.style.top = `${50 + Math.sin(angle) * radius * 0.72}%`;
-          s.style.transform = 'translate(-50%, -50%)';
-          frag.appendChild(s);
-        }
-        pitEl.innerHTML = '';
-        pitEl.appendChild(frag);
-
-        const tag = document.createElement('span');
-        tag.className = 'pit-owner-tag';
-        tag.textContent = idx === 0 ? 'Quan' : idx === 6 ? 'Quan' : (P1_PITS.includes(idx) ? 'P1' : 'P2');
-        pitEl.appendChild(tag);
-
-        const badge = document.createElement('span');
-        badge.className = 'pit-badge';
-        badge.textContent = String(pitTotal(pit));
-        pitEl.appendChild(badge);
-      }
-
-      function render() {
-        const isPvP = state.mode === 'pvp';
-        el.modePill.textContent = isPvP ? '2 Người' : 'Đấu Máy';
-        el.modePill.className = `mode-pill${isPvP ? ' pvp' : ''}`;
-        el.btnModeSwitch.textContent = isPvP ? 'Đấu Máy' : '2 Người';
-
-        el.nameP1.textContent = isPvP ? 'Người 1 (Dưới)' : 'Bạn (Xanh)';
-        el.nameP2.textContent = isPvP ? 'Người 2 (Trên)' : 'Máy (Đỏ)';
-        el.hudP2.classList.toggle('pvp-orient', isPvP && state.faceToFace);
-
-        el.hudP1.classList.toggle('active-p1', !state.gameOver && state.turn === P1);
-        el.hudP2.classList.toggle('active-p2', !state.gameOver && state.turn === P2);
-        el.turnTagP1.style.display = !state.gameOver && state.turn === P1 ? '' : 'none';
-        el.turnTagP2.style.display = !state.gameOver && state.turn === P2 ? '' : 'none';
-
-        el.danP1.textContent = String(state.stats[P1].dan);
-        el.quanP1.textContent = String(state.stats[P1].quan);
-        el.totalP1.textContent = String(playerTotalScore(P1));
-        el.danP2.textContent = String(state.stats[P2].dan);
-        el.quanP2.textContent = String(state.stats[P2].quan);
-        el.totalP2.textContent = String(playerTotalScore(P2));
-
-        el.debtTagP1.style.display = state.stats[P1].debt > 0 ? '' : 'none';
-        el.debtTagP1.textContent = `Nợ ${state.stats[P1].debt}`;
-        el.debtTagP2.style.display = state.stats[P2].debt > 0 ? '' : 'none';
-        el.debtTagP2.textContent = `Nợ ${state.stats[P2].debt}`;
-
-        renderPebbles(el.pitTopQuan, state.pits[0], 0);
-        renderPebbles(el.pitBotQuan, state.pits[6], 6);
-
-        // Grid rows: top-to-bottom pairs of [P2 pit (left), P1 pit (right)]
-        const rows = [
-          [5, 7],
-          [4, 8],
-          [3, 9],
-          [2, 10],
-          [1, 11]
-        ];
-        el.pitsGrid.innerHTML = '';
-        for (const [p2Idx, p1Idx] of rows) {
-          for (const idx of [p2Idx, p1Idx]) {
-            const cell = document.createElement('div');
-            const mine = (state.turn === P1 && P1_PITS.includes(idx)) ||
-              (state.turn === P2 && P2_PITS.includes(idx) && (isPvP || false));
-            const canPick = !state.animating && !state.gameOver && mine && state.pits[idx].dan > 0 && !state.borrowPromptFor;
-            cell.className = 'pit' +
-              (canPick ? ' playable' : '') +
-              (state.selectedPit === idx ? ' selected' : '') +
-              (state.animPit === idx ? ' animating' : '');
-            renderPebbles(cell, state.pits[idx], idx);
-            cell.addEventListener('click', () => {
-              if (!canPick) return;
-              state.selectedPit = state.selectedPit === idx ? null : idx;
-              render();
-            });
-            el.pitsGrid.appendChild(cell);
+            break;
           }
         }
-
-        el.dirControls.style.display = state.selectedPit !== null && !state.animating ? 'flex' : 'none';
-        el.borrowControls.style.display = state.borrowPromptFor && !state.animating ? 'flex' : 'none';
-        el.handPill.style.display = state.animating ? '' : 'none';
-        el.handPill.textContent = `Trên tay: ${state.hand}`;
-        el.btnUndo.disabled = state.history.length === 0 || state.animating;
+        break;
       }
+<!-- ... existing code ... -->
+      const mySide = isOnlineGuest ? RED : BLUE;
+      const oppSide = mySide === BLUE ? RED : BLUE;
+      const quanCapturedByYou = (oaqState.quanCaptured && oaqState.quanCaptured[mySide]) || 0;
+      const capturedPebblesByYou = oaqState.scores[mySide] || 0;
+      const quanCapturedByOpp = (oaqState.quanCaptured && oaqState.quanCaptured[oppSide]) || 0;
+      const capturedPebblesByOpp = oaqState.scores[oppSide] || 0;
 
-      function openModal(title, htmlBody, actions) {
-        el.modalTitle.textContent = title;
-        el.modalBody.innerHTML = htmlBody;
-        el.modalActions.innerHTML = '';
-        for (const act of actions) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `btn${act.primary ? ' btn-primary' : ''}`;
-          b.textContent = act.label;
-          b.addEventListener('click', () => {
-            closeModal();
-            if (act.onClick) act.onClick();
-          });
-          el.modalActions.appendChild(b);
+      const dotBlue = document.getElementById('dotScoreBlue');
+      const dotRed = document.getElementById('dotScoreRed');
+      const labelYou = document.getElementById('labelScoreYou');
+      const labelOpp = document.getElementById('labelScoreOpp');
+      const scoreYouEl = document.getElementById('scoreBlue');
+      const scoreOppEl = document.getElementById('scoreRed');
+      const pillOppQuan = document.getElementById('pillOaqOppQuan');
+      const pillOppDan = document.getElementById('pillOaqOppDan');
+      const scoreOppQuanEl = document.getElementById('scoreOaqOppQuan');
+      const scoreOppDanEl = document.getElementById('scoreOaqOppDan');
+
+      if (dotBlue) dotBlue.classList.add('hidden');
+      if (dotRed) dotRed.classList.add('hidden');
+      if (labelYou) {
+        labelYou.textContent = 'Quan bạn';
+        labelYou.className = 'text-[11px] sm:text-xs font-semibold text-amber-200';
+      }
+      if (labelOpp) {
+        labelOpp.textContent = 'Quân bạn';
+        labelOpp.className = 'text-[11px] sm:text-xs font-semibold text-amber-100';
+      }
+      if (scoreYouEl) scoreYouEl.textContent = String(quanCapturedByYou);
+      if (scoreOppEl) scoreOppEl.textContent = String(capturedPebblesByYou);
+
+      const showOppOaqStats = state.gameMode === 'pvp';
+      if (pillOppQuan) {
+        pillOppQuan.classList.toggle('hidden', !showOppOaqStats);
+        pillOppQuan.classList.toggle('flex', showOppOaqStats);
+      }
+      if (pillOppDan) {
+        pillOppDan.classList.toggle('hidden', !showOppOaqStats);
+        pillOppDan.classList.toggle('flex', showOppOaqStats);
+      }
+      if (scoreOppQuanEl) scoreOppQuanEl.textContent = String(quanCapturedByOpp);
+      if (scoreOppDanEl) scoreOppDanEl.textContent = String(capturedPebblesByOpp);
+<!-- ... existing code ... -->
+        if (dotBlue) dotBlue.classList.remove('hidden');
+        if (dotRed) dotRed.classList.remove('hidden');
+        const pillOppQuan = document.getElementById('pillOaqOppQuan');
+        const pillOppDan = document.getElementById('pillOaqOppDan');
+        if (pillOppQuan) {
+          pillOppQuan.classList.add('hidden');
+          pillOppQuan.classList.remove('flex');
         }
-        el.modalBackdrop.classList.add('open');
-      }
-
-      function closeModal() {
-        el.modalBackdrop.classList.remove('open');
-      }
-
-      el.btnModeSwitch.addEventListener('click', () => {
-        state.mode = state.mode === 'ai' ? 'pvp' : 'ai';
-        startNewGame();
-      });
-      el.btnNewGame.addEventListener('click', startNewGame);
-      el.btnUndo.addEventListener('click', () => {
-        if (state.history.length === 0 || state.animating) return;
-        clearTimers();
-        const snap = state.history.pop();
-        state.pits = snap.pits;
-        state.turn = snap.turn;
-        state.stats = snap.stats;
-        state.selectedPit = null;
-        state.borrowPromptFor = null;
-        state.gameOver = false;
-        render();
-        setStatus('Đã quay lại nước trước.');
-      });
-      el.btnRules.addEventListener('click', () => {
-        openModal(
-          'Luật Ô Ăn Quan',
-          '• 2 Ô Quan = 10 điểm/ô, 10 ô dân khởi đầu 5 quân.<br>• Chế độ <strong>2 Người</strong>: HUD trên (Người 2) xoay đối diện, HUD dưới (Người 1).<br>• Hết dân trên hàng: vay 5 quân rải đều (tính nợ nếu mượn từ đối thủ) hoặc chốt ván.',
-          [{ label: 'Đóng', primary: true }]
-        );
-      });
-      el.btnDirCCW.addEventListener('click', () => state.selectedPit !== null && executeMove(state.selectedPit, -1));
-      el.btnDirCW.addEventListener('click', () => state.selectedPit !== null && executeMove(state.selectedPit, 1));
-      el.btnCancelPick.addEventListener('click', () => { state.selectedPit = null; render(); });
-      el.btnBorrow5.addEventListener('click', () => {
-        if (!state.borrowPromptFor) return;
-        const p = state.borrowPromptFor;
-        borrowFiveAndSpread(p);
-        if (state.mode === 'ai' && p === P2) scheduleAI();
-      });
-      el.btnPassEnd.addEventListener('click', () => finishGame('Người chơi chọn chốt ván sớm.'));
-      el.modalBackdrop.addEventListener('click', (e) => { if (e.target === el.modalBackdrop) closeModal(); });
-
-      // Lightweight inline service worker registration guard (safe on file:// or sandboxed frames)
-      function registerInlineSWGuard() {
-        if (!('serviceWorker' in navigator)) return;
-        if (!window.isSecureContext || location.protocol === 'file:') return;
-        try {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        } catch (_) {}
-      }
-
-      registerInlineSWGuard();
-      startNewGame();
-    })();
-  </script>
-</body>
-</html>
+        if (pillOppDan) {
+          pillOppDan.classList.add('hidden');
+          pillOppDan.classList.remove('flex');
+        }
+        if (labelYou) {
+          labelYou.textContent = 'Bạn';
+          labelYou.className = 'text-[11px] sm:text-xs font-semibold text-sky-200';
+        }
+<!-- ... existing code ... -->
