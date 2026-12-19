@@ -641,8 +641,8 @@
     }
 
     .oaq-board-stage {
-      width: min(94vw, 368px);
-      height: min(calc(100dvh - 156px), 680px);
+      width: min(97vw, 410px);
+      height: min(calc(100dvh - 130px), 740px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -953,11 +953,11 @@
     body.oaq-auto-landscape .oaq-board-stage {
       flex-direction: row !important;
       align-items: stretch !important;
-      width: min(97%, 720px) !important;
-      height: calc(100% - 6px) !important;
-      max-height: 268px !important;
-      padding: 0.42rem !important;
-      gap: 0.38rem !important;
+      width: min(99.5%, 860px) !important;
+      height: calc(100% - 2px) !important;
+      max-height: 318px !important;
+      padding: 0.45rem !important;
+      gap: 0.4rem !important;
     }
 
     body.oaq-auto-landscape.has-chat-panel .oaq-board-stage {
@@ -1258,20 +1258,21 @@
 
     <!-- BÀN CỜ Ô ĂN QUAN XOAY DỌC TỐI ĐA TẦM NHÌN -->
     <div id="oaqBoardWrapper" class="hidden flex-col items-center justify-center w-full h-full gap-1.5">
-      <div id="oaqTopSideHud" class="w-full max-w-[640px] flex items-center justify-between gap-2 px-2">
-        <div id="oaqTopStats" class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold">
+      <div id="oaqTopSideHud" class="w-full max-w-[860px] grid grid-cols-3 items-center gap-2 px-2">
+        <div id="oaqTopStats" class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold justify-self-start">
           <span id="oaqTopNameBadge" class="px-2 py-0.5 rounded-lg bg-rose-950/85 border border-rose-400/50 text-rose-200 inline-block">Máy</span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-rose-400/40 text-rose-200">Quan: <strong id="oaqTopQuan">0</strong></span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-amber-400/35 text-amber-200">Quân: <strong id="oaqTopDan">0</strong></span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-red-400/40 text-red-200">Nợ: <strong id="oaqTopDebt">0</strong></span>
         </div>
-        <div id="oaqTopDirControls" class="hidden flex items-center gap-1 shrink-0">
-          <button id="btnOaqTopLeft" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-7 h-7 rounded-full bg-rose-700 hover:bg-amber-500 text-white font-extrabold text-sm leading-none border border-rose-200 transition flex items-center justify-center">←</button>
-          <button id="btnOaqTopRight" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-7 h-7 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none border border-amber-200 transition flex items-center justify-center">→</button>
-          <button id="btnOaqTopLowLeft" type="button" class="hidden px-2 py-1 rounded-full bg-rose-700 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-rose-200 transition whitespace-nowrap">Sát Quan Trái</button>
-          <button id="btnOaqTopLowRight" type="button" class="hidden px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-amber-200 transition whitespace-nowrap">Sát Quan Phải</button>
-          <button id="btnOaqTopCancel" type="button" title="Hủy" aria-label="Hủy" class="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-xs leading-none border border-amber-500/30 transition flex items-center justify-center">✕</button>
+        <div id="oaqTopDirControls" class="hidden flex items-center justify-center gap-2.5 shrink-0 justify-self-center">
+          <button id="btnOaqTopLeft" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-11 h-11 rounded-full bg-rose-700 hover:bg-amber-500 text-white font-extrabold text-2xl leading-none border-2 border-rose-200 shadow-lg transition flex items-center justify-center">←</button>
+          <button id="btnOaqTopRight" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-11 h-11 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-2xl leading-none border-2 border-amber-200 shadow-lg transition flex items-center justify-center">→</button>
+          <button id="btnOaqTopLowLeft" type="button" class="hidden px-3 py-2 rounded-full bg-rose-700 hover:bg-amber-500 text-white font-extrabold text-xs leading-none border-2 border-rose-200 shadow-lg transition whitespace-nowrap">Sát Quan Trái</button>
+          <button id="btnOaqTopLowRight" type="button" class="hidden px-3 py-2 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs leading-none border-2 border-amber-200 shadow-lg transition whitespace-nowrap">Sát Quan Phải</button>
+          <button id="btnOaqTopCancel" type="button" title="Hủy" aria-label="Hủy" class="w-11 h-11 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-lg leading-none border-2 border-amber-400/60 shadow-lg transition flex items-center justify-center">✕</button>
         </div>
+        <div class="justify-self-end w-1"></div>
       </div>
 
       <div class="hidden w-full max-w-[640px] flex items-center justify-center gap-2 px-2 min-h-[30px]">
@@ -1288,57 +1289,41 @@
         <!-- Render bằng JS -->
       </div>
 
-      <div id="oaqBottomSideHud" class="w-full max-w-[640px] flex items-center justify-between gap-2 px-2">
-        <div id="oaqBottomStats" class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold">
+      <div id="oaqBottomSideHud" class="w-full max-w-[860px] grid grid-cols-3 items-center gap-2 px-2">
+        <div id="oaqBottomStats" class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold justify-self-start">
           <span id="oaqBotNameBadge" class="px-2 py-0.5 rounded-lg bg-sky-950/85 border border-sky-400/50 text-sky-200 inline-block">Bạn</span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-sky-400/40 text-sky-200">Quan: <strong id="oaqBotQuan">0</strong></span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-amber-400/35 text-amber-200">Quân: <strong id="oaqBotDan">0</strong></span>
           <span class="px-2 py-0.5 rounded-lg bg-stone-900/80 border border-red-400/40 text-red-200">Nợ: <strong id="oaqBotDebt">0</strong></span>
         </div>
-        <div id="oaqBottomDirControls" class="hidden flex items-center gap-1 shrink-0">
-          <button id="btnOaqBotLeft" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-7 h-7 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none border border-sky-200 transition flex items-center justify-center">←</button>
-          <button id="btnOaqBotRight" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-7 h-7 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none border border-amber-200 transition flex items-center justify-center">→</button>
-          <button id="btnOaqBotLowLeft" type="button" class="hidden px-2 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-sky-200 transition whitespace-nowrap">Sát Quan Trái</button>
-          <button id="btnOaqBotLowRight" type="button" class="hidden px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none border border-amber-200 transition whitespace-nowrap">Sát Quan Phải</button>
-          <button id="btnOaqBotCancel" type="button" title="Hủy" aria-label="Hủy" class="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-xs leading-none border border-amber-500/30 transition flex items-center justify-center">✕</button>
+        <div id="oaqBottomDirControls" class="hidden flex items-center justify-center gap-2.5 shrink-0 justify-self-center">
+          <button id="btnOaqBotLeft" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-11 h-11 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-2xl leading-none border-2 border-sky-200 shadow-lg transition flex items-center justify-center">←</button>
+          <button id="btnOaqBotRight" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-11 h-11 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-2xl leading-none border-2 border-amber-200 shadow-lg transition flex items-center justify-center">→</button>
+          <button id="btnOaqBotLowLeft" type="button" class="hidden px-3 py-2 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-xs leading-none border-2 border-sky-200 shadow-lg transition whitespace-nowrap">Sát Quan Trái</button>
+          <button id="btnOaqBotLowRight" type="button" class="hidden px-3 py-2 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs leading-none border-2 border-amber-200 shadow-lg transition whitespace-nowrap">Sát Quan Phải</button>
+          <button id="btnOaqBotCancel" type="button" title="Hủy" aria-label="Hủy" class="w-11 h-11 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-lg leading-none border-2 border-amber-400/60 shadow-lg transition flex items-center justify-center">✕</button>
         </div>
+        <div class="justify-self-end w-1"></div>
       </div>
     </div>
   </main>
 
   <!-- THANH TRẠNG THÁI, NÚT THAO TÁC "MỞ" & Ô CHAT TRỰC TIẾP TRÊN MÀN HÌNH CHÍNH -->
   <footer class="w-full max-w-2xl shrink-0 space-y-1.5">
-    <div class="px-3 py-2 rounded-2xl parchment-panel flex flex-col gap-1 text-xs sm:text-sm">
-      <div class="flex items-center justify-between gap-1.5 min-h-[36px]">
-        <div id="turnBadge" class="turn-badge turn-blue shrink-0">
-          <span id="turnDot" class="w-3 h-3 rounded-full bg-sky-400 shadow"></span>
-          <span id="turnText">Lượt đi của bạn</span>
-        </div>
-        <div id="oaqDirBar" class="hidden oaq-dir-bar shrink-0">
-          <button id="btnOaqDirUp" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-7 h-7 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none shadow border border-sky-200 transition flex items-center justify-center">
-            ←
-          </button>
-          <button id="btnOaqDirDown" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-7 h-7 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none shadow border border-amber-200 transition flex items-center justify-center">
-            →
-          </button>
-          <button id="btnOaqLowLeft" type="button" class="hidden px-2 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-sky-200 transition whitespace-nowrap">
-            Sát Quan Trái
-          </button>
-          <button id="btnOaqLowRight" type="button" class="hidden px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-amber-200 transition whitespace-nowrap">
-            Sát Quan Phải
-          </button>
-          <button id="btnOaqCancelSelect" type="button" title="Hủy" aria-label="Hủy" class="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-xs leading-none border border-amber-500/30 transition flex items-center justify-center">
-            ✕
-          </button>
-        </div>
-        <button id="btnToggleMoAction" type="button" title="Mở gánh mời đối thủ ăn" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition">
-          <span>👐</span>
-          <span id="btnMoActionLabel">Mở</span>
-        </button>
+    <div id="footerTurnBar" class="px-3 py-2 rounded-2xl parchment-panel flex items-center justify-end gap-1.5 text-xs sm:text-sm">
+      <div id="turnBadge" class="hidden"><span id="turnDot"></span><span id="turnText"></span></div>
+      <div id="oaqDirBar" class="hidden oaq-dir-bar shrink-0">
+        <button id="btnOaqDirUp" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-7 h-7 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none shadow border border-sky-200 transition flex items-center justify-center">←</button>
+        <button id="btnOaqDirDown" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-7 h-7 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm leading-none shadow border border-amber-200 transition flex items-center justify-center">→</button>
+        <button id="btnOaqLowLeft" type="button" class="hidden px-2 py-1 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-sky-200 transition whitespace-nowrap">Sát Quan Trái</button>
+        <button id="btnOaqLowRight" type="button" class="hidden px-2 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs leading-none shadow border border-amber-200 transition whitespace-nowrap">Sát Quan Phải</button>
+        <button id="btnOaqCancelSelect" type="button" title="Hủy" aria-label="Hủy" class="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-100 font-extrabold text-xs leading-none border border-amber-500/30 transition flex items-center justify-center">✕</button>
       </div>
-      <div id="statusNoticeViewport" class="hidden w-full overflow-hidden text-amber-100/85 text-xs">
-        <span id="statusNotice" class="status-marquee-track">Xanh Chàm đi trước.</span>
-      </div>
+      <button id="btnToggleMoAction" type="button" title="Mở gánh mời đối thủ ăn" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs flex items-center gap-1.5 transition">
+        <span>👐</span>
+        <span id="btnMoActionLabel">Mở</span>
+      </button>
+      <div id="statusNoticeViewport" class="hidden"><span id="statusNotice"></span></div>
     </div>
 
     <!-- Ô chat trực tiếp trong phòng Online -->
@@ -1504,7 +1489,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v61 (Ô Ăn Quan: HUD đủ 3 chế độ, nút hướng ngang HUD & mở rộng bàn)</strong>
+            Phiên bản: <strong class="text-amber-200">v62 (Ô Ăn Quan: bỏ hàng dưới, mở rộng bàn, cụm nút giữa to)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -4732,7 +4717,7 @@
           botCtrl.classList.remove('hidden');
           applyCtrl('Bot');
         }
-      } else if (isMyOnlineTurn || (!isAI && player === BLUE)) {
+      } else if (isMyOnlineTurn || (isAI && player === BLUE)) {
         if (botCtrl) {
           botCtrl.classList.remove('hidden');
           applyCtrl('Bot');
@@ -5618,6 +5603,8 @@
       if (gameType === 'o-an-quan') {
         const noticeVp = document.getElementById('statusNoticeViewport');
         if (noticeVp) noticeVp.classList.add('hidden');
+        const footerTurnBar = document.getElementById('footerTurnBar');
+        if (footerTurnBar) footerTurnBar.classList.add('hidden');
         if (cgWrap) cgWrap.classList.add('hidden');
         if (oaqWrap) {
           oaqWrap.classList.remove('hidden');
@@ -5630,6 +5617,8 @@
       } else {
         const noticeVp = document.getElementById('statusNoticeViewport');
         if (noticeVp) noticeVp.classList.remove('hidden');
+        const footerTurnBar = document.getElementById('footerTurnBar');
+        if (footerTurnBar) footerTurnBar.classList.remove('hidden');
         if (oaqWrap) {
           oaqWrap.classList.add('hidden');
           oaqWrap.classList.remove('flex');
