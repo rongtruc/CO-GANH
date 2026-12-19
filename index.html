@@ -641,8 +641,8 @@
     }
 
     .oaq-board-stage {
-      width: min(88vw, 336px);
-      height: min(calc(100dvh - 208px), 610px);
+      width: min(94vw, 368px);
+      height: min(calc(100dvh - 156px), 680px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -953,11 +953,11 @@
     body.oaq-auto-landscape .oaq-board-stage {
       flex-direction: row !important;
       align-items: stretch !important;
-      width: min(90%, 620px) !important;
-      height: calc(100% - 22px) !important;
-      max-height: 224px !important;
-      padding: 0.4rem !important;
-      gap: 0.35rem !important;
+      width: min(97%, 720px) !important;
+      height: calc(100% - 6px) !important;
+      max-height: 268px !important;
+      padding: 0.42rem !important;
+      gap: 0.38rem !important;
     }
 
     body.oaq-auto-landscape.has-chat-panel .oaq-board-stage {
@@ -1274,7 +1274,7 @@
         </div>
       </div>
 
-      <div class="w-full max-w-[640px] flex items-center justify-center gap-2 px-2 min-h-[30px]">
+      <div class="hidden w-full max-w-[640px] flex items-center justify-center gap-2 px-2 min-h-[30px]">
         <div id="oaqCenterDirBar" class="hidden flex items-center gap-2">
           <button id="btnOaqCenterLeft" type="button" title="Rải sang trái" aria-label="Rải sang trái" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-amber-500 text-white font-extrabold text-base leading-none shadow border border-sky-200 transition flex items-center justify-center">←</button>
           <button id="btnOaqCenterRight" type="button" title="Rải sang phải" aria-label="Rải sang phải" class="w-8 h-8 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-base leading-none shadow border border-amber-200 transition flex items-center justify-center">→</button>
@@ -1336,7 +1336,7 @@
           <span id="btnMoActionLabel">Mở</span>
         </button>
       </div>
-      <div id="statusNoticeViewport" class="w-full overflow-hidden text-amber-100/85 text-xs">
+      <div id="statusNoticeViewport" class="hidden w-full overflow-hidden text-amber-100/85 text-xs">
         <span id="statusNotice" class="status-marquee-track">Xanh Chàm đi trước.</span>
       </div>
     </div>
@@ -1504,7 +1504,7 @@
         <!-- Phiên bản ứng dụng & Kiểm tra cập nhật -->
         <div class="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
           <div class="text-amber-200/75">
-            Phiên bản: <strong class="text-amber-200">v60 (Ô Ăn Quan: icon điều khiển, HUD theo chế độ & lật P2)</strong>
+            Phiên bản: <strong class="text-amber-200">v61 (Ô Ăn Quan: HUD đủ 3 chế độ, nút hướng ngang HUD & mở rộng bàn)</strong>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/30 text-amber-200 font-semibold transition">
             🔄 Kiểm tra cập nhật
@@ -4693,44 +4693,49 @@
       const isMyOnlineTurn = state.gameMode === 'online' && state.onlineRoomId && (
         isOnlineGuest ? player === RED : player === BLUE
       );
-      const shouldShowCenter = mode !== 'hide' && (
-        (state.gameMode === 'pvp') ||
-        (isOnlineGuest ? isMyOnlineTurn : (!isAI && player === BLUE))
-      );
+      if (centerBar) centerBar.classList.add('hidden');
+      if (mode === 'hide') return;
 
-      if (!centerBar) return;
-      if (!shouldShowCenter) {
-        centerBar.classList.add('hidden');
-        return;
-      }
-
-      const cLeft = document.getElementById('btnOaqCenterLeft');
-      const cRight = document.getElementById('btnOaqCenterRight');
-      const cLowLeft = document.getElementById('btnOaqCenterLowLeft');
-      const cLowRight = document.getElementById('btnOaqCenterLowRight');
-      const cCancel = document.getElementById('btnOaqCenterCancel');
-
-      centerBar.classList.remove('hidden');
-      centerBar.style.transform = (state.gameMode === 'pvp' && player === RED) ? 'rotate(180deg)' : 'rotate(0deg)';
-
-      if (mode === 'dir') {
-        if (cLeft) cLeft.classList.remove('hidden');
-        if (cRight) cRight.classList.remove('hidden');
-        if (cCancel) cCancel.classList.remove('hidden');
-        if (cLowLeft) cLowLeft.classList.add('hidden');
-        if (cLowRight) cLowRight.classList.add('hidden');
-      } else if (mode === 'low') {
-        const opts = oaqGetLowPebbleSpreadOptions(player);
-        if (cLeft) cLeft.classList.add('hidden');
-        if (cRight) cRight.classList.add('hidden');
-        if (cCancel) cCancel.classList.add('hidden');
-        if (cLowLeft) {
-          cLowLeft.textContent = opts.left.label;
-          cLowLeft.classList.remove('hidden');
+      const applyCtrl = (prefix) => {
+        const bLeft = document.getElementById(`btnOaq${prefix}Left`);
+        const bRight = document.getElementById(`btnOaq${prefix}Right`);
+        const bLowLeft = document.getElementById(`btnOaq${prefix}LowLeft`);
+        const bLowRight = document.getElementById(`btnOaq${prefix}LowRight`);
+        const bCancel = document.getElementById(`btnOaq${prefix}Cancel`);
+        if (mode === 'dir') {
+          if (bLeft) bLeft.classList.remove('hidden');
+          if (bRight) bRight.classList.remove('hidden');
+          if (bCancel) bCancel.classList.remove('hidden');
+          if (bLowLeft) bLowLeft.classList.add('hidden');
+          if (bLowRight) bLowRight.classList.add('hidden');
+        } else if (mode === 'low') {
+          const opts = oaqGetLowPebbleSpreadOptions(player);
+          if (bLeft) bLeft.classList.add('hidden');
+          if (bRight) bRight.classList.add('hidden');
+          if (bCancel) bCancel.classList.add('hidden');
+          if (bLowLeft) {
+            bLowLeft.textContent = opts.left.label;
+            bLowLeft.classList.remove('hidden');
+          }
+          if (bLowRight) {
+            bLowRight.textContent = opts.right.label;
+            bLowRight.classList.remove('hidden');
+          }
         }
-        if (cLowRight) {
-          cLowRight.textContent = opts.right.label;
-          cLowRight.classList.remove('hidden');
+      };
+
+      if (state.gameMode === 'pvp') {
+        if (player === RED && topCtrl) {
+          topCtrl.classList.remove('hidden');
+          applyCtrl('Top');
+        } else if (player === BLUE && botCtrl) {
+          botCtrl.classList.remove('hidden');
+          applyCtrl('Bot');
+        }
+      } else if (isMyOnlineTurn || (!isAI && player === BLUE)) {
+        if (botCtrl) {
+          botCtrl.classList.remove('hidden');
+          applyCtrl('Bot');
         }
       }
     }
@@ -5210,6 +5215,14 @@
       const container = document.getElementById('oaqBoardContainer');
       if (!container) return;
 
+      const isPvpFlipped = state.gameMode === 'pvp' && oaqState.turn === RED;
+      const oaqWrapper = document.getElementById('oaqBoardWrapper');
+      if (oaqWrapper) {
+        oaqWrapper.style.transform = isPvpFlipped ? 'rotate(180deg)' : 'rotate(0deg)';
+        oaqWrapper.style.transformOrigin = 'center center';
+        oaqWrapper.style.transition = 'transform 0.25s ease';
+      }
+
       const isFlipped = state.gameMode === 'online' && state.onlineRoomId && state.onlinePlayerRole === RED;
       const topQuanIdx = isFlipped ? 6 : 0;
       const botQuanIdx = isFlipped ? 0 : 6;
@@ -5377,8 +5390,8 @@
 
       const topStatsEl = document.getElementById('oaqTopStats');
       const botStatsEl = document.getElementById('oaqBottomStats');
-      if (topStatsEl) topStatsEl.classList.toggle('hidden', !isPvPMode);
-      if (botStatsEl) botStatsEl.classList.toggle('hidden', !isPvPMode);
+      if (topStatsEl) topStatsEl.classList.remove('hidden');
+      if (botStatsEl) botStatsEl.classList.remove('hidden');
 
       const topSide = isOnlineGuest ? BLUE : RED;
       const botSide = isOnlineGuest ? RED : BLUE;
@@ -5390,14 +5403,14 @@
       const botNameBadge = document.getElementById('oaqBotNameBadge');
       if (topNameBadge) {
         topNameBadge.textContent = topNameText;
-        topNameBadge.style.transform = state.gameMode === 'pvp' ? 'rotate(180deg)' : 'rotate(0deg)';
+        topNameBadge.style.transform = 'rotate(0deg)';
       }
       if (botNameBadge) {
         botNameBadge.textContent = botNameText;
         botNameBadge.style.transform = 'rotate(0deg)';
       }
       if (topStatsEl) {
-        topStatsEl.style.transform = state.gameMode === 'pvp' ? 'rotate(180deg)' : 'rotate(0deg)';
+        topStatsEl.style.transform = 'rotate(0deg)';
       }
       if (botStatsEl) {
         botStatsEl.style.transform = 'rotate(0deg)';
@@ -5603,6 +5616,8 @@
       const titleEl = document.getElementById('appHeaderTitle');
 
       if (gameType === 'o-an-quan') {
+        const noticeVp = document.getElementById('statusNoticeViewport');
+        if (noticeVp) noticeVp.classList.add('hidden');
         if (cgWrap) cgWrap.classList.add('hidden');
         if (oaqWrap) {
           oaqWrap.classList.remove('hidden');
@@ -5613,6 +5628,8 @@
         applyAutoScreenOrientation('o-an-quan');
         oaqStartNewGame(fromRemoteSync);
       } else {
+        const noticeVp = document.getElementById('statusNoticeViewport');
+        if (noticeVp) noticeVp.classList.remove('hidden');
         if (oaqWrap) {
           oaqWrap.classList.add('hidden');
           oaqWrap.classList.remove('flex');
